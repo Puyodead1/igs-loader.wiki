@@ -5,3 +5,4 @@
 - [[Hero of Robots]]
 - [[Gold Captain]]
 - [[Pirate Revenge]]
+- [[Go Go Ball 2]]

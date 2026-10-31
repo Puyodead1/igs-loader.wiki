@@ -10,5 +10,6 @@ Setup, rom sets and options are in the repository's README. Per-game controls an
 | [[Hero of Robots]] | `heroofrobots_m100fa` |
 | [[Gold Captain]] | `goldcaptain` |
 | [[Pirate Revenge]] | `piraterevenge_m101cn` |
+| [[Go Go Ball 2]] | `gogoball2_dx` |
 
 In every game `F2` opens the operator menu (settings, bookkeeping).
