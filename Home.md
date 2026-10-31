@@ -1,1 +1,13 @@
-Welcome to the igs-loader wiki!
+# igs-loader
+
+Setup, rom sets and options are in the repository's README. Per-game controls and settings:
+
+| Game | Ids |
+| --- | --- |
+| [[Harpoon Lagoon]] | `harpoonlagoon_m107us`, `harpoonlagoon_m001uswa`, `harpoonlagoon_m200uswa` |
+| [[Ocean Party]] | `oceanparty_md105cn` |
+| [[Scratch]] | `scratch_m101cn` |
+| [[Hero of Robots]] | `heroofrobots_m100fa` |
+| [[Gold Captain]] | `goldcaptain` |
+
+In every game `F2` opens the operator menu (settings, bookkeeping).
