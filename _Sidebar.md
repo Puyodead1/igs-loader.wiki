@@ -4,3 +4,4 @@
 - [[Scratch]]
 - [[Hero of Robots]]
 - [[Gold Captain]]
+- [[Pirate Revenge]]

@@ -1,4 +1,4 @@
-E2000 ticket game played with a wheel. Linux/WSL only for now. Weapon values are the loader's own.
+E2000 ticket game played with a wheel. Weapon values are the loader's own.
 
 | Key | Action |
 | --- | --- |

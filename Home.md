@@ -9,5 +9,6 @@ Setup, rom sets and options are in the repository's README. Per-game controls an
 | [[Scratch]] | `scratch_m101cn` |
 | [[Hero of Robots]] | `heroofrobots_m100fa` |
 | [[Gold Captain]] | `goldcaptain` |
+| [[Pirate Revenge]] | `piraterevenge_m101cn` |
 
 In every game `F2` opens the operator menu (settings, bookkeeping).

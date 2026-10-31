@@ -1,4 +1,4 @@
-Robot card-battle game. Linux/WSL only for now. A game needs a credit and points on the (emulated) smart card. Card scanning isn't emulated.
+Robot card-battle game. A game needs a credit and points on the (emulated) smart card. Card scanning isn't emulated.
 
 | Key | Action |
 | --- | --- |
