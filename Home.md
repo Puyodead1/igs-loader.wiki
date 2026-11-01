@@ -11,5 +11,6 @@ Setup, rom sets and options are in the repository's README. Per-game controls an
 | [[Gold Captain]] | `goldcaptain` |
 | [[Pirate Revenge]] | `piraterevenge_m101cn` |
 | [[Go Go Ball 2]] | `gogoball2_dx` |
+| [[Speed Rider]] | `speedrider_m109cnc` |
 
 In every game `F2` opens the operator menu (settings, bookkeeping).
