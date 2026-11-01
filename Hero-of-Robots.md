@@ -28,4 +28,21 @@ With an ACR122U reader and NTAG215 tags: scan a tag to play its card, write a bl
 
 Only blank tags or the loader's own are ever written. Under WSL the reader needs `usbipd` passthrough and `pcscd`.
 
+With dispensing on, the "cards obtained" screen stays until the card has been written to a blank tag (or `HERO_NFC_WAIT` runs out), so take your time placing the tag.
+
+### Card tool (experimental)
+
+`hero-nfc` (Windows and Linux downloads) creates and edits cards; `hero-nfc-gui.exe` is the same on Windows in a window, with the card artwork and the tag on the reader shown live.
+
+| Command | |
+| --- | --- |
+| `hero-nfc list paladin` | find a card (code, kind, printed id, name) |
+| `hero-nfc write M01-01` | put that card on a blank tag |
+| `hero-nfc points 100` (`+10`, `-5`) | set the tag's points |
+| `hero-nfc info` | show what's on the tag |
+| `hero-nfc dump` / `restore tag-<UID>.bin` | back up / restore a tag |
+| `hero-nfc erase` | make the tag blank again |
+
+Every write asks first (`--yes` skips); `--wait` waits for a tag. Edit tags while they're off the game's reader, or lift and replace them afterwards.
+
 Start-up takes about 90 s when the set is on a Windows drive under WSL; WSL's own disk is faster.
