@@ -7,3 +7,4 @@
 - [[Pirate Revenge]]
 - [[Go Go Ball 2]]
 - [[Speed Rider]]
+- [[Panda Family]]
