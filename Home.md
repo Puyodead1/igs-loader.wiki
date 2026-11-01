@@ -13,5 +13,6 @@ Setup, rom sets and options are in the repository's README. Per-game controls an
 | [[Go Go Ball 2]] | `gogoball2_dx` |
 | [[Speed Rider]] | `speedrider_m109cnc` |
 | [[Panda Family]] | `pandafamily_cn` |
+| [[Speed Driver 2]] | `speeddriver2` |
 
 In every game `F2` opens the operator menu (settings, bookkeeping).
