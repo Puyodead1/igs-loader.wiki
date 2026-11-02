@@ -14,5 +14,6 @@ Setup, rom sets and options are in the repository's README. Per-game controls an
 | [[Speed Rider]] | `speedrider_m109cnc` |
 | [[Panda Family]] | `pandafamily_cn` |
 | [[Speed Driver 2]] | `speeddriver2` |
+| [[We Dance Online 2]] | `wedanceonline2` |
 
 In every game `F2` opens the operator menu (settings, bookkeeping).
