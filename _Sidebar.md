@@ -1,4 +1,5 @@
 - [[Home]]
+- [[GUI]]
 - [[Harpoon Lagoon]]
 - [[Ocean Party]]
 - [[Scratch]]
