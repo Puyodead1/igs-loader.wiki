@@ -17,5 +17,6 @@ Setup, rom sets and options are in the repository's README; the [[GUI]] page cov
 | [[We Dance Online 2]] | `wedanceonline2` |
 | [[Percussion Kids]] | `percussionkids_m105cn` |
 | [[Percussion Master 3]] | `percussionmaster3_m107fa` |
+| [[Fish Hunter 4]] | `fishhunter4_m107cn` and clones M101–M105CN, M400–M402CN |
 
 In every game `F2` opens the operator menu (settings, bookkeeping).
