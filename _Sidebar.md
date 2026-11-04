@@ -14,3 +14,4 @@
 - [[Percussion Kids]]
 - [[Percussion Master 3]]
 - [[Fish Hunter 4]]
+- [[Fish Hunter 6]]
