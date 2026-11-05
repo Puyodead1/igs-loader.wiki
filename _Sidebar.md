@@ -15,3 +15,4 @@
 - [[Percussion Master 3]]
 - [[Fish Hunter 4]]
 - [[Fish Hunter 6]]
+- [[Fish Hunter Final 6]]

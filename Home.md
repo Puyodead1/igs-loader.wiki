@@ -19,5 +19,6 @@ Setup, rom sets and options are in the repository's README; the [[GUI]] page cov
 | [[Percussion Master 3]] | `percussionmaster3_m107fa` |
 | [[Fish Hunter 4]] | `fishhunter4_m107cn` and clones M101–M105CN, M400–M402CN |
 | [[Fish Hunter 6]] | `fishhunter6_m606cn` and clones M601FA–M604CN, M607CN |
+| [[Fish Hunter Final 6]] | `fishhunterfinal6_fish6` and clones `fish6p`, `fish44` |
 
 In every game `F2` opens the operator menu (settings, bookkeeping).
