@@ -220,6 +220,68 @@ key and constants (profile `fish6pv2`: 321 directories, 3,161 files) and
 the same `/usr/bin/info` step under another FPGA mask; `fish6` and
 `fish44` use `fish` and `fish4p`.
 
+## Variant: Fish Hunter SKL
+
+**`FishSKL-OS` (profile `fishskl`)** is Ocean Party's design with its own key (`SKLHunterFish-V1`) and positions; constants in [[Keys]]. The walk consumed every record (3,923) and inflated every file.
+
+| | `fishskl` |
+| --- | --- |
+| XOR delta | `−0x85D0` from the init constants (the root record's table: `+0x85D0` on the fifth) |
+| superblock | 336 bytes; magic block `0xD8`, word 0; root record at `+0x40`; checks on blocks `0xB8`, `0xE8` |
+| first record / header | `0x150` / `0x78`, mode `+0x74` (uid `+0x70`, gid `+0x72`) |
+| name length | `dec(R+0x20)[0]`, low byte |
+| size | `dec(R+0x50)[0]` |
+| table (×4) | `dec(R+0x40)[1]` |
+| per-record checks | `dec(R+0x00)[2]`, `dec(R+0x60)[3]` |
+| names, page table, zlib | AES-CBC names; one encrypted block per page, end offset = word 1; headers blanked |
+
+Kernel functions: init `0xC1C64926`, mount `0xC101F795`, inode `0xC101F376`, table and size `0xC101F2A8`, readdir `0xC101FB55`, readpage `0xC101FFC6`.
+## Variant: Fish Hunter SKL2
+
+**`FishSKL2-OS` (profile `fishskl2`)**: Ocean Party's design, key `OSFSFishSKLv2-RF`, XOR delta `±0xAADE`; the walk consumed every record (3,979) and inflated every file. New: **pages longer than 0xA0 bytes have their first 0xA0 bytes AES-CBC encrypted** (zero IV, the same key), undone before the zlib header is restored (profile field `enc_head`, `ENC_HEAD` in `igs_rofs.py`, `EncryptedHead` in the C# tool).
+
+| | `fishskl2` |
+| --- | --- |
+| superblock | 336 bytes; magic block `0xD0`, word 2; root record at `+0x48`; checks on `0xE0`, `0x100`, `0xA8` |
+| first record / header | `0x150` / `0x78`, mode `+0x72` (uid `+0x70`, gid `+0x74`) |
+| name length | `dec(R+0x00)[0]`, low byte |
+| size | `dec(R+0x30)[1]` |
+| table (×4) | `dec(R+0x50)[3]` |
+| per-record checks | `dec(R+0x20)[2]`, `dec(R+0x60)[2]` |
+| page table | one encrypted block per page, end offset = word 0 |
+
+Its p1 is no filesystem: LILO boots the kernel by its sector map, and the "Game Image" text sits where an ext2 superblock would be.
+
+**Its executable is assembled at boot the E2000 way** (below): stage 1 `/sbin/spfdisk`, GECA = p3 sector 1,911,234 + `/usr/sbin/grub`, head at p3 sector 1,921,665, `cut` pieces `/usr/lib/libqtx<d>.so`, then FPGA-decrypted (`/bin/bzcat`, key string `Start_FishSKL-v2`). The pieces are the encrypted file, so the ELF checks move to the decrypt (feature `head_cipher fpga`). [[Fish Hunter SKL2]].
+
+## Variant: Demon Hunter
+
+**`DemonHunter-OS` (profile `demonhunter`)**: Ocean Party's superblock and record size with Harpoon Lagoon's plain names and page table; key `Hunter_DemonV1.0`, XORs the init constants − `0xA37E`. [[Demon Hunter]].
+
+| | `demonhunter` |
+| --- | --- |
+| superblock | 336 bytes; magic block `0xD8`, word 3 |
+| first record / header | `0x150` / `0x78`, mode `+0x74` |
+| name length | `dec(R+0x20)[1]`, low byte |
+| size | `dec(R+0x50)[1]` |
+| table (×4) | `dec(R+0x40)[2]` |
+| names, page table, zlib | plain names; plain page table, end offset = word 0; headers kept |
+
+## Variant: Crazy Shoot
+
+**`CrazyShoot-OS` (profile `crazyshoot`)**: SKL2's design (encrypted names, encrypted page table, blanked zlib header, the first 0xA0 bytes of a longer page AES-CBC) with its own key and positions.  The walk consumed every record (566 directories, 5,931 files, 486 links).  [[Crazy Shoot]].
+
+| | `crazyshoot` |
+| --- | --- |
+| superblock | magic block `0x100`, word 3; root record at `+0x40` |
+| first record / header | `0x150` / `0x78`, mode `+0x74` (uid `+0x70`, gid `+0x72`) |
+| name length | `dec(R+0x50)[1]`, low byte |
+| size | `dec(R+0x30)[3]` |
+| table (×4) | `dec(R+0x00)[1]` |
+| page table | one encrypted block per page, end offset = word 2 |
+
+Its p3 is **IGS_SHFS on SquashFS 4** (below) and its executable is assembled the E2000 way from p3 sectors and `/usr/lib/libjdf<d>.so`, then FPGA-decrypted as SKL2's (`head_cipher fpga`).
+
 **A dump without its partition table** (Fish Hunter 4 M101CN starts 511
 bytes into the disk) is built with the list's `dump_skip` and
 `partitions` features ([[Loader]]).
@@ -407,6 +469,19 @@ The superblock is packed and little-endian:
 
 All seven E2000 images use the plaintext ROFS (`0xD4AA2681`) on p2.
 
+**On SquashFS 4** (Crazy Shoot, a 2.6.32 kernel): the magic and text as above, then SquashFS 4.0's fields in another order, everything after the header stock SquashFS 4 (LZO here, 128 KiB blocks):
+
+| Offset | Field |
+| --- | --- |
+| `0x44` | root inode (u64) |
+| `0x4C` | bytes used (u64) |
+| `0x54` | four words the kernel checks (game type and version) |
+| `0x64` | inodes, mkfs time, block size, fragments (u32 each) |
+| `0x74` | compression, block log, flags, ids (u16 each) |
+| `0x7C` | id, xattr, inode, directory, fragment and lookup tables (u64 each) |
+
+The set builder recognises it by block size = 1 << block log and reads it with a standard superblock in its place (`igs_shfs.squashfs4_superblock` in Python).  LZO is `third_party/lzokay`.
+
 Notes for implementers:
 - A directory's `file_size` is 3 more than its listing length.
 - `romtool/igs_shfs.py` extracts it, or lists it with `--list`.  Gold Captain:
@@ -467,6 +542,7 @@ Family), `geca_file`, `piece_file`, `piece_mode` (`trim` / `skip` /
 | Speed Driver 2 | `/bin/HWtest` | p2 114921 + `rc4.d` | p1 7145 | `/lib/libc<d>.so`, `143287569` | cut | s 3 +4, t 141 −9 | `/race/exec/sd2` | 4,134,548 |
 | Speed Rider m109cnc | `/bin/csh` | p1 7145 + `rc0.d` | p2 114921 | `/etc/rc.d/rc<d>.d`, `147568329` | cut | s 17 +3, t 413 −9 | `/sr/exec/SR` | 11,010,392 |
 | We Dance Online 2 | `/bin/tcsh` | p1 6693 + `rc0.d` | p2 129918 | `/etc/rc.d/rc<d>.d`, `314256` | skip | 299, −3 | `/WeDo/exec/poweron` | 43,756 |
+| Crazy Shoot (E2100) | `/usr/sbin/pegan` | p3 1999160 + `/usr/bin/urcod` | p3 2001250 | `/usr/lib/libjdf<d>.so`, `861574239` | cut | s 3 +5, t 32 −2 | `/ShootBack/CrazyShoot` (FPGA-encrypted) | 15,479,760 |
 
 Sectors are relative to the partition.  Each stage 1 runs as `<GECA
 file> __KERNEL__ "-no-print -<tag>"` (tags `GC`, `PR`, `GGB2`, `PF`, `SD2`,

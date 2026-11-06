@@ -39,7 +39,7 @@ bet.  Chance games (the lucky wheel, the fish-hunt task, the depth bomb)
 and the super golden fish for every station in play come up now and then.
 
 Status: playable through the loader on both front ends (plugin
-`games/fishhunter6`).
+`games/fishhunter6`).  [[Fish Hunter Plus 6P]] (variant `plus`) , [[Fish Hunter SKL]] (`skl`, `sklcn`) and [[Fish Hunter SKL2]] (`skl2`) run on it too.
 
 ## Versions
 

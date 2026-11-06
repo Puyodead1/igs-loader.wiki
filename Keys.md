@@ -292,6 +292,76 @@ constants (`fish6pv2`).  Addresses: `fish6`'s executable.
 | System password | 12 digits: settings words 26..37 (default zeros), or the built-in `860222995048`, or a code for the page's challenge (below) | `sub_8096A30` |
 | Challenge code | challenge: 8 octal digits from a random word; code digits 5, 11 pick row `d11 + 10·d5` of a 10-digit table (`0x825F5C0`); the other 10 digits minus the row mod 10, permuted by the row, read as a decimal number, RC4 (state `0x85C8680`, key word `0x093C3E46`) → 3-bit groups must equal the challenge; the bits above set the difficulty ceiling (settings word 47, ≤ 2) | `sub_808DCF0`, `sub_808C500`, `sub_806BD50` |
 
+### Fish Hunter Plus 6P M602CN (`Fish6Pv2-OS`)
+
+M607CN's kernel (same image): ROFS key `Fish6PHunterV2.0`, profile
+`fish6pv2`, the same `info` key string.
+
+| Item | Value | Where |
+| --- | --- | --- |
+| Executable | FPGA cipher, mask `3af00e36a3aa82d3751050d1c5989932` (`exe_mask`, as FHF6 `fish6p`), from the ELF `e_ident`; 2,703,776 bytes | `/Fish6P/fish` → `/Fish6P.bin/fish` |
+| Asset mask | `a526c869480914e0bb9be3ef8972888d` | the first four blocks of 48 sound and action files M607CN has byte-identical: 192/192 agree |
+| Channel keys | `0x82675251` (chip → game), `0x80678267`, XOR per word as M607CN; chip's next key in message 43, asset key in 44 | `sub_8065550`, `sub_8063FC0` |
+| Chip image | embedded (`0x824CBE0`, `0x80000` bytes), upload key `PC Card0 Opening`, not uploaded | `sub_8065550` |
+| Fish values | 1, 2, 4, 3, 20, 50, 70, 30, 40, 10, 5, 100, 200 (lobster), then the golden fish 10, 100 (not in the catch messages) | `0x82CD140` |
+
+### Fish Hunter SKL M103CN, M104CN (`FishSKL-OS`)
+
+| Item | Value | Where |
+| --- | --- | --- |
+| ROFS key literal | `SKLHunterFish-V1` (VA `0xC18CFBE9`), profile `fishskl` | `init_igs_rofs_fs` `0xC1C64926` |
+| ROFS init constants | `0xACA4718D`, `0xA4C046DA`, `0x0165E37F`, `0xAB300837`, `0xBF63269C`; field XORs are the constants − `0x85D0` (root table: + `0x85D0` on the fifth) | `0xC1C64926` |
+| Superblock | 336 bytes; magic block `0xD8` word 0; root record at `+0x40` (`dec(0x40)[2] ^ C4 = 0x14532EAB`); game version `dec(0xB8)[2] ^ C1 = 0x08643757`, game type `dec(0xE8)[2] ^ 0x8426AAD4 = 0x2882DB59` | `0xC101F795` |
+| Record checks | `dec(R+0x00)[2] ^ C2 = 0xA5A5A5A5`, `dec(R+0x60)[3] ^ C3 = 0xAA55EB48` | `0xC101F376` |
+| Channel keys | `0x82675251` (chip → game), `0x80678267`; M104CN XOR per word (re-keyed, as M607CN), M103CN RC4 set once | M104 `0x8065330`, M103 `0x80633A0` |
+| Chip image | embedded (M104 `0x824ABE0`, M103 `0x8248FC0`, `0x80000` bytes), upload key `Pccard0 Open !!!`, not uploaded | `0x8065330`, `0x8064620` |
+| Asset mask | M104CN `d120871f9dd7078780c64b8915e1ee1f`; M103CN assets are plain | M104CN: the M607CN plaintext of shared files, 260/260 blocks |
+| Fish values | 1, 2, 4, 3, 20, 50, 70, 30, 40, 10, 5, 100, 120, 250 (14 kinds in the catch messages) | M104 `0x82CB060`, M103 `0x82C8440` |
+
+### Fish Hunter SKL2 M105CN (`FishSKL2-OS`)
+
+| Item | Value | Where |
+| --- | --- | --- |
+| ROFS key literal | `OSFSFishSKLv2-RF` (VA `0xC18F6670`), profile `fishskl2` | |
+| ROFS constants | the image's own checks give them: `K0 = dec(0xE0)[0] ^ 0x130A65DC` = `0x394C4971`, `K1 = dec(R+0x20)[2] ^ 0xA5A5A5A5` = `0x2A462CAD`, `K2 = dec(R+0x60)[2] ^ 0xAA55EB48` = `0x8FE38908`, `K3 = dec(root+0x20)[2] ^ 0x14532EAB` = `0x25B66240`; fields XOR `K ± 0xAADE` | mount `0xC102037D`, inode `0xC101FF5B`, size/table `0xC101FEA2` |
+| ROFS page head | pages longer than 0xA0 bytes: the first 0xA0 bytes AES-CBC, zero IV, the ROFS key | readpage `0xC1020C32`, `0xC101FC60` |
+| Stage 1 | `/sbin/spfdisk`: `/mnt/head` = p3 sector 1,921,665 (1 KiB), `/mnt/GECA` = p3 sector 1,911,234 (1 KiB) + `/usr/sbin/grub`; tag `-FHSKLv2`, `--james` → `__GAME_FISHSKLV2_HF_H__` | `sub_8048200` |
+| Stage 2 | GECA: pieces `/usr/lib/libqtx<d>.so`, `137865429`, cut `s` 6 +2, `t` 30 −1, into `/FishSKLv2/fish` | `main` `0x8048620`, `sub_80487A0` |
+| Executable | `/bin/bzcat /FishSKLv2/fish Start_FishSKL-v2`: FPGA cipher, mask `002f982b91490ee237fce79e01212cd0` (`exe_mask`, from the ELF `e_ident`); 3,091,296 bytes, the ELF's 3,091,292 | kernel strings `0xC18E7020` |
+| Asset mask | `182df00e9cc1618f814d39387e5f4c5a` | M607CN's plaintext of shared files: 220/220 blocks |
+| Sentinel dongle | developer `0x5E07A0E1`, data object 47 (and 48, read raw), AES feature 43; 0..15 asset key, 16/20 game/chip keys, 24 sum start, 188/192/196 words answered in message 45 | client thread `0x806ABA0`, main init `0x806D720` |
+| Plugin's dongle | AES key `IGS-FHSK2-SNT-43`, keys `0x80678267` / `0x82675251`, sum 0, words `0x534B4C32`, `0x46484E54`, `0x105` (invented) | `games/fishhunter6` |
+| Chip loader | `P2A_LoaderAdv`: hello `r ^ 0xAA55AA55`; ready `0x55AA55AA` → `0x5A5A5A5A`; done `0xAA55AA55` (word 1 the upload's sum) → `0xFFFF`; image `0x829A3C0`, `0x90000` bytes | `0x8094A80` |
+| Fish values | 1, 2, 4, 3, 20, 50, 70, 30, 40, 10, 5, 100, 150, 500, 120, 250 | `0x832AA00` |
+| Coin rate | 1:1, 1:2, 1:3, 1:4, 1:5, 1:10, 2:1 | `0x8257660` |
+
+### Demon Hunter M202CN, M100CN (`DemonHunter-OS`)
+
+| Item | Value | Where |
+| --- | --- | --- |
+| ROFS key literal | `Hunter_DemonV1.0`, profile `demonhunter` | |
+| ROFS constants | field XORs `0xD02D3979` (name length), `0xBEEF2E50` (size), `0x7587D5D4` (table): the init constants − `0xA37E`; magic block `0xD8` word 3 | |
+| Channel keys | `0xCD4CABED` (chip → game), `0xADECB0A7`, XOR per word (re-keyed, as M607CN); chip's next key in message 41 (M100CN 40) | M202 `0x80660E0`, M100 `0x8065EB0` |
+| Chip image | embedded (M202 `0x8246BE0`, M100 `0x8242D80`, `0x80000` bytes), upload key `Open pccard0 ok!`, not uploaded | same |
+| FPGA AES key | M202CN: message 42's 16 bytes; M100CN: `xxxxxxxxxxxxxxxx` (none sent); only the mask matters to the loader | M202 `0x8066410` |
+| Asset mask | M202CN `b687a2c38f874bcdfd98278e458c1332`, M100CN `ed81f69cefa75699ff91a782050c3e22` | M100CN: M202CN's plaintext of shared files, 42 blocks agree |
+| Fish values | M202CN 1, 2, 4, 3, 20, 50, 70, 30, 40, 10, 5, 100, 200, 120; M100CN the first 13 | M202 `0x82CFB80`, M100 `0x82C6320` |
+
+### Crazy Shoot M100CN (`CrazyShoot-OS`)
+
+| Item | Value | Where |
+| --- | --- | --- |
+| ROFS key literal | `LsT9eNJaHQb2zmMw`, profile `crazyshoot`; magic block `0x100` word 3 | |
+| ROFS fields | name length `dec(R+0x50)[1] ^ 0x1F011239`, size `dec(R+0x30)[3] ^ 0xA1075718`, table `dec(R+0x00)[1] ^ 0xBAA513A0` (fitted on the records: names, children ranges, sizes) | |
+| p3 checks | the IGS_SHFS 4 header's words `0x54..0x60`: `0xBEA292C1 0x8021DD2A 0xCDD3E1A9 0xE852AC59` | |
+| Stage 1 | `/usr/sbin/pegan`: `/mnt/head` = p3 sector 2,001,250 (1 KiB), `/mnt/GECA` = p3 sector 1,999,160 (1 KiB) + `/usr/bin/urcod`; tag `-CrazyShoot`, `--james` → `__GAME_CRAZYSHOOT_E21_H__` | `sub_8048200` |
+| Stage 2 | GECA: pieces `/usr/lib/libjdf<d>.so`, `861574239`, cut `s` 3 +5, `t` 32 −2, into ramfs `/ShootBack/CrazyShoot` | `main` `0x8048620`, `sub_80487A0` |
+| Executable | `/usr/bin/robn /ShootBack/CrazyShoot /ShootBin/CrazyShoot Ny35TtMaPq29AoLL`: FPGA cipher, mask `11167e6fa2339b1548c1202838a65463` (`exe_mask`, from the ELF `e_ident`), whole file in 64 KiB pieces; 15,479,760 bytes, the ELF's 15,479,748 | `main` |
+| Chip image | `A36ROM` in `libPcShareram.so` (`0x90000` bytes), `P2A_LoaderAdv` | `iPcShareRam_MainInit` `0x32C62` |
+| HASP key | feature 18, the vendor code in the plugin; RO memory 16 game → chip key, 20 chip → game key, 24 running-sum start, 28..39 message 0x30, 40 game parameters (byte 0 = 4: the 30 s balloon round) | `THaspKeyPro` |
+| Plugin's HASP memory | keys `0x31534B43` (game → chip), `0x43534B31`, sum 0, words `0x43524153 0x5A595348 0x100` (invented) | `games/crazyshoot` |
+| FPGA file cipher key | message 0x1D (16 bytes); the plugin sends `CrazyShootFAFC01` (invented); unused by the loader | |
+
 ## E2000: Gold Captain (`GoldCaptain-OS-e65`, Linux 2.4.31)
 
 Details: the E2000 part of [[Disk Formats]].  Nothing is
@@ -549,6 +619,14 @@ Details: [[Sound Crypto]].
 | Fish Hunter 6 M607CN (assets) | `567c8f1f6245c7a43f62a3a2996d3d3b` | WAV headers (`RIFF`, size, `WAVEfmt `, PCM, `data`): 45/45; the game loads its sounds and animations with it |
 | Fish Hunter Final 6 `fish6p` (`fish`, key `Hello-Fish6PV2.0`) | `3af00e36a3aa82d3751050d1c5989932` | first block = ELF `e_ident`; the file parses as an i386 ELF |
 | Fish Hunter Final 6 (assets) | `fish6` `2516b6794a33aef4f6ec05cbe169092f`, `fish44` `efbf4b780af0631b50c73d2ba5e7ac77`, `fish6p` `c515b13d486ba6b2f4388582b369a88d` | WAV `fmt ` block (block 1: chunk size 16, PCM, mono, 44.1 kHz, 16-bit); the games load their sounds and animations with them |
+| Fish Hunter Plus 6P (`fish`, key `Hello-Fish6PV2.0`) | `3af00e36a3aa82d3751050d1c5989932` | first block = ELF `e_ident`; the file parses as an i386 ELF |
+| Fish Hunter SKL2 (`fish`, key `Start_FishSKL-v2`) | `002f982b91490ee237fce79e01212cd0` | first block of the assembled file = ELF `e_ident`; the result parses as an i386 ELF |
+| Fish Hunter SKL2 (assets) | `182df00e9cc1618f814d39387e5f4c5a` | M607CN's plaintext of shared files: 220/220 blocks |
+| Crazy Shoot (`CrazyShoot`, key `Ny35TtMaPq29AoLL`) | `11167e6fa2339b1548c1202838a65463` | first block of the assembled file = ELF `e_ident`; the result parses as an i386 ELF. Its Unity data are plain |
+| Fish Hunter SKL M104CN (assets) | `d120871f9dd7078780c64b8915e1ee1f` | the M607CN plaintext of shared sound and action files: 260/260 blocks agree; the game loads its sounds and animations with it |
+| Demon Hunter M202CN (assets) | `b687a2c38f874bcdfd98278e458c1332` | the game loads its sounds and animations with it |
+| Demon Hunter M100CN (assets) | `ed81f69cefa75699ff91a782050c3e22` | M202CN's plaintext of the files the two share: the most common block mask (42 votes); the game loads its sounds and animations with it, M202CN's mask gives "File ID Error" |
+| Fish Hunter Plus 6P (assets) | `a526c869480914e0bb9be3ef8972888d` | the M607CN plaintext of 48 files the two share: 192/192 blocks agree (its WAVs' rates vary, so a guessed `fmt ` block misleads); the game loads its sounds and animations with it |
 
 ## ASIC handshake and firmware
 

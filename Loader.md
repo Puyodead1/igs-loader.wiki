@@ -14,6 +14,11 @@ Status (2026-11-01), under WSLg:
 | Harpoon Lagoon M001US-WA, M200US-WA | E2100 | playable (same plugin, variant `wa`); see [[Harpoon Lagoon]], Versions |
 | Fish Hunter 4 M101–M107CN, M400–M402CN | E2100 | plays: 4 keyboard stations, coins, catches, chance and bonus games, ticket payout, operator menu; trailing-sum batch transport, the IGS036's game logic rebuilt with invented odds ([[Fish Hunter 4]]) |
 | Fish Hunter 6 M601FA–M607CN | E2100 | plays: 6 keyboard stations, coins, key-in/out, catches, chance games, golden fish, the five payout modes, operator menu and books; M60x trailing-sum transport, M607CN Harpoon's re-keyed channel and an encrypted executable ([[Fish Hunter 6]]) |
+| Fish Hunter Plus 6P M602CN | E2100 | plays as Fish Hunter 6 M607CN, with the lobster and its message numbers and books ([[Fish Hunter Plus 6P]]) |
+| Fish Hunter SKL M103CN, M104CN | E2100 | plays as Fish Hunter 6 (M104CN M607CN's channel, M103CN M606CN's) with 14 fish kinds ([[Fish Hunter SKL]]) |
+| Fish Hunter SKL2 M105CN | E2100 | plays as Fish Hunter 6 M607CN with 17-byte catches, the searchlight, the Sentinel dongle and the LoaderAdv handshake; the executable assembled and decrypted by the set builder ([[Fish Hunter SKL2]]) |
+| Demon Hunter M202CN, M100CN | E2100 | plays as Fish Hunter 6 M607CN with its own keys and message numbers, four stations, three station games and the pumpkin bonus ([[Demon Hunter]]); M102CN_A38 is an E3000 disk with an encrypted kernel and root |
+| Crazy Shoot M100CN | E2100 | a Unity 4.1 player: plays with the developers' chip logic, the HASP key in its Unity plugin hooked; the executable assembled and decrypted by the set builder ([[Crazy Shoot]]) |
 | Fish Hunter Final 6 U102CN (`fish6`, `fish6p`, `fish44`) | E2100 | plays: 4 or 6 keyboard stations, coins, key-in/out, catches, the fish king, bomb crab and big fish, the five payout modes, operator menu (password) and books; the Sentinel dongle emulated at its API; `fish6p`'s encrypted executable ([[Fish Hunter Final 6]]) |
 | Ocean Party md105cn | E2100 | playable, 1 keyboard player, re-implemented game logic |
 | Scratch m101cn | E2100 | playable, 1 keyboard player, register-table transport, made-up prizes, about 20 fps ([[Scratch]]) |
@@ -48,7 +53,7 @@ or in WSL:
 
 `<id>` is a software name from the software lists (`hash/*.xml`, see Rom
 sets): `harpoonlagoon_m107us`, `harpoonlagoon_m001uswa`,
-`harpoonlagoon_m200uswa`, `fishhunter4_m107cn` (and its clones `fishhunter4_m101cn` … `m402cn`), `fishhunter6_m606cn` (and its clones `m601fa` … `m607cn`), `fishhunterfinal6_fish6` (and `fish6p`, `fish44`), `oceanparty_md105cn`, `scratch_m101cn`,
+`harpoonlagoon_m200uswa`, `fishhunter4_m107cn` (and its clones `fishhunter4_m101cn` … `m402cn`), `fishhunter6_m606cn` (and its clones `m601fa` … `m607cn`), `fishhunterfinal6_fish6` (and `fish6p`, `fish44`), `fishhunterplus6p_m602cn`, `fishhunterskl_m104cn` (and `m103cn`), `fishhunterskl2_m105cn`, `demonhunter_m202cn` (and `m100cn`), `crazyshoot_m100cn`, `oceanparty_md105cn`, `scratch_m101cn`,
 `heroofrobots_m100fa`, `goldcaptain`, `piraterevenge_m101cn`, `gogoball2_dx`,
 `speedrider_m109cnc`, `pandafamily_cn`, `speeddriver2`, `wedanceonline2`,
 `percussionkids_m105cn`, `percussionmaster3_m107fa`.  The per-game controls are on each
@@ -57,6 +62,7 @@ game's page ([[Harpoon Lagoon]], [[Ocean Party]]).
 | Variable | Effect |
 | --- | --- |
 | `IGS_FULLSCREEN=1` | keep the game's fullscreen request (default: windowed; window-manager fullscreen requests, `_NET_WM_STATE_FULLSCREEN`, are dropped too) |
+| `IGS_VRAM_MB=N` | the GL memory queries (`NVX_gpu_memory_info`, `ATI_meminfo`) report at least N MB: Unity 4 sizes its texture budget from them, and a host driver reporting little gets every large texture shrunk and the compressed ones striped (Crazy Shoot's `env`: 512, the cabinet's GT218).  Linux front end |
 | `IGS_SCREEN=WxH` | the X screen's size as the cabinet's (`DisplayWidth` / `DisplayHeight`, no RandR), for games whose fullscreen window takes the screen's size (Percussion Master 3's `env`: 1280x720) |
 | `IGS_FPS_CAP` | frame-rate cap (default 60, `0` = off; see Audio) |
 | `IGS_FPS=1` | log the frame rate every 5 s |
@@ -232,7 +238,7 @@ snapshots=1
 | `asset_mask` | the asset-cipher mask (exported to the machine as `IGS_ASSET_MASK`; also Scratch's executable mask) |
 | `rofs_profile` / `rofs_key` | E2100 root filesystem variant (`romtool/igs_rofs.py` profile) and its key literal (none for the plaintext `fish`) |
 | `dump_skip` / `partitions` | a dump without its partition table: the disk bytes it lacks at the start (read as zeros), and the layout as `start+count` sectors for p1, p2… (Fish Hunter 4 M101CN) |
-| `geca_sector` … `trim_step`, `head_part`, `geca_part`, `geca_head`, `geca_file`, `piece_file`, `piece_mode`, `cut_kb`, `cut_step` | E2000 executable assembly (`romtool/igs_e2000_extract.py`) |
+| `geca_sector` … `trim_step`, `head_part`, `geca_part`, `geca_head`, `geca_file`, `piece_file`, `piece_mode`, `cut_kb`, `cut_step`, `head_cipher` | E2000-style executable assembly (`romtool/igs_e2000_extract.py`); `head_cipher fpga`: the pieces are FPGA-encrypted (Fish Hunter SKL2), checked by the following `decrypt` |
 | `exe_mask` | the FPGA-cipher mask of the key the executable is encrypted with (build steps `poweron`, E2200, and `decrypt`) |
 | `libc` | `uclibc`: the executable is linked against uClibc 0.9.26 (E1000); `run.sh` runs it with the host's `ld-linux.so.2` and `build/uclibc` (`libc.so.0`, `libm.so.0`, `libdl.so.0` on glibc) |
 | `build` | the builder's recipe (below) |
@@ -293,7 +299,8 @@ the same sets: same paths, contents, symlinks and modes.
    | `decrypt SRC DST SIZE` | FPGA-cipher decrypt `SRC` into `DST` with `exe_mask` (`asset_mask` when the entry has none), keep `SIZE` bytes (Scratch's `/bin/unrar /Scratch/swin /Scratch.bin/swin`, Fish Hunter 6 M607CN's `/usr/bin/info`) |
    | `copy SRC DST` | copy inside the tree (Scratch's `/etc/X11/IGS` copies `asic36.bin`) |
    | `assemble DST` | E2000: rebuild the split executable at `DST` |
-   | `mount pN DIR` | partition N replaces `DIR`'s contents, as the mount hides them: SquashFS 4 (E2100 p3), IGS_SHFS (E2000 p3) or ext2/3 (p4, every E1000 partition; `lost+found` left out); p5 and up are logical partitions |
+   | `mount pN DIR` | partition N replaces `DIR`'s contents, as the mount hides them: SquashFS 4 (E2100 p3; gzip, LZMA, LZO, xz, zstd), IGS_SHFS (E2000 p3; on SquashFS 4, Crazy Shoot) or ext2/3 (p4, every E1000 partition; `lost+found` left out); p5 and up are logical partitions |
+   | `link PATH TARGET` | a symlink, as a start-up script's `ln -s` (Crazy Shoot's `/ShootBin/CrazyShoot_Data`) |
    | `unupx SRC DST` | unpack the UPX-packed executable `SRC` into `DST` (We Dance's `wedo`); `SRC` stays as dumped |
    | `loop SRC DIR` | the SquashFS image file `SRC` replaces `DIR`'s contents, as a loop mount; the image is left out of the set.  A `*` in `SRC` matches files, a `*` in `DIR` is each match's name without its extension (E2200's `/PM3/ROMS/*.rom`) |
    | `poweron SRC DST` | E2200: decrypt `SRC` as the launcher `PowerOn` does (a key-id header, the FPGA cipher with `exe_mask`, the size from the trailer) into `DST`; `SRC` stays as dumped |
@@ -324,6 +331,11 @@ on this machine:
 | `fishhunter4_m107cn`, `m400cn` … `m402cn` | 135 MB | 0.80 GB | 2.5 min (`igs-mkromset`) |
 | `fishhunter6_m601fa` … `m606cn` | 137 MB | 0.78 GB | 2 min (`igs-mkromset`) |
 | `fishhunter6_m607cn` | 178 MB | 0.78 GB | 2.5 min (`igs-mkromset`) |
+| `fishhunterplus6p_m602cn` | 182 MB | 0.73 GB | 2 min (`igs-mkromset`) |
+| `fishhunterskl_m104cn`, `m103cn` | 185 MB, 142 MB | 0.7 GB | 2 min (`igs-mkromset`) |
+| `fishhunterskl2_m105cn` | 195 MB | 0.75 GB | 2 min (`igs-mkromset`) |
+| `demonhunter_m202cn`, `m100cn` | 217 MB, 206 MB | 0.85 GB | 2 min (`igs-mkromset`) |
+| `crazyshoot_m100cn` | 215 MB | 1.0 GB | 3 min (`igs-mkromset`) |
 | `fishhunterfinal6_fish6` … `fish44` | 310 MB | 0.64 GB | 2.5–3.5 min (`igs-mkromset`) |
 | `oceanparty_md105cn` | 252 MB | 0.82 GB | 4.5 min |
 | `scratch_m101cn` | 122 MB | 0.58 GB | 5 min |
@@ -412,6 +424,7 @@ tools/
     third_party/lzma/          LZMA SDK 23.01 subset (public domain)
     third_party/zlib/          zlib 1.3.1 + minizip (zlib licence)
     third_party/libchdr/       libchdr + zstd decoder + dr_flac (CHD reading)
+    third_party/lzokay/        lzokay's LZO1X decoder (MIT; LZO SquashFS)
     core/        igs.h core.c  LD_PRELOAD library (Linux/SDL glue)
     machines/e2100/            e2100.h (game API) e2100.c (the board)
     machines/e2000/            e2000.h e2000.c, libcasmcard.c (stub library)
@@ -455,7 +468,9 @@ symbols.
     fd, `mmio_map` (trapped register windows with read/write callbacks),
     `hook` (a jump over a game function's entry to a plugin function with
     the same cdecl arguments: Fish Hunter Final 6's linked-in Sentinel
-    client), the overlay primitives `fill`/`text`, and `present`: a machine that
+    client), `hook_lib` (the same for a symbol of a library the game loads
+    later, applied at its `dlopen`: Crazy Shoot's HASP client in its Unity
+    plugin), the overlay primitives `fill`/`text`, and `present`: a machine that
     scans out its own frame buffer (E1000) hands each RGB565 frame to the
     core, which shows it in a window of its own (Linux: SDL GL; Windows: the
     native SDL window) with the overlay, keys, title and frame cap.
@@ -657,6 +672,7 @@ Status (2026-11-01, RTX 3060, Windows 11):
 | We Dance Online 2 | attract after about 30 s, coins, songs, results, game over, back to attract, operator menu; sound (the set's SDL_mixer and Vorbis on the loader's SDL) |
 | Percussion Kids M105CN | logo, coin page, songs, result, game over, operator menu; sound (the set's uClibc SDL_mixer on the loader's SDL); 60 fps |
 | Percussion Master 3 M107FA | logo after about 50 s, coin page, coins, songs, results, final result, ranking, back to the logo, operator menu; sound; 60 fps |
+| Crazy Shoot M100CN | attract, coins, shooting, ropes, tickets, operator menu; sound (FMOD through the ALSA stand-in); 60 fps |
 
 ### Usage
 
@@ -692,6 +708,7 @@ only:
 | `IGS_BACKGROUND=1` | open the window without taking the keyboard focus (test runs; X11 games' windows also go to the bottom of the z-order) |
 | `IGS_VSYNC=1` | also wait for vblank (default: the frame cap alone paces) |
 | `IGS_MISSING_OK=1` | start even with unresolved symbols (they log and return 0 when called) |
+| `IGS_HANG_DUMP=<s>` | after `<s>` seconds, log each thread's position and the return addresses on its stack |
 | `IGS_LDDEBUG=1` / `2` | loader detail: modules, inits, dlopen/dlsym / every symbol binding |
 | `IGS_ROMPATH`, `IGS_CACHE`, `IGS_HASHPATH` | as in WSL: override the `igs-loader.ini` settings |
 
@@ -734,6 +751,7 @@ way the exe does and lists the symbols no loaded ELF module defines and
   - SDL 1.2;
   - libGL/GLX;
   - libX11/libXext (`x11.c`);
+  - libasound's PCM playback (`alsa.c`: FMOD's calls, onto the `/dev/dsp` waveOut stream);
   - empty stand-ins for libXt, libXaw, libXpm, libXmu, libSM, libICE,
     libXfont, libXrandr, libXxf86vm and ncurses (Ogre's config dialog and
     helpers no game here calls); libpci with an empty bus (Fish Hunter Final
@@ -764,7 +782,8 @@ way the exe does and lists the symbols no loaded ELF module defines and
   `%gs:0x14`, and nothing else uses `%gs`.  At load, those reads
   (`mov eax`, `mov reg`, `xor reg`, disp32 0x14) become `%fs:0x14`, which is
   `NT_TIB.ArbitraryUserPointer`, a per-thread word.  `__stack_chk_fail`
-  logs once and returns.
+  logs once and returns.  Reads of `%gs:0` (the thread pointer, Mono's TLS
+  offsets) become a TLS slot holding the end of the thread's executable TLS block.  The scan covers the code sections (`SHF_EXECINSTR`), or the executable segments when a file has no section headers: those segments also hold `.gnu.hash` and `.dynsym`, whose bytes can match.
 - **Calls into ELF code** (thread entries, the audio callback, qsort
   comparators, init functions, RWops callbacks, Xlib predicates) go through
   `elf_call`, which aligns the stack to 16 bytes.  Threads also set x87
@@ -848,9 +867,23 @@ way the exe does and lists the symbols no loaded ELF module defines and
 
   MMIO traps are `PAGE_NOACCESS` regions emulated in a vectored exception
   handler, using the same mov decoding as `core.c`, on `CONTEXT`
-  registers.  A fault in ELF code is fatal; it logs the module+offset, the
-  registers and a rough stack of ELF return addresses.  The game's own
-  `signal()`/`sigaction` handlers are recorded, never called.
+  registers.  A fault in guest code (ELF, or JIT code outside any PE image)
+  goes to the game's `SA_SIGINFO` handler for it as its signal; otherwise it
+  is fatal and logs the module+offset, the registers and a rough stack of ELF
+  return addresses.
+- **Signals (`libc_thread.c`).**  Per-thread masks and pending sets;
+  `pthread_kill`/`raise` deliver.  The target thread is suspended and its
+  context redirected into the handler on a frame that holds `siginfo`,
+  `ucontext` (i386 `gregs`, mask) and its FXSAVE image; the handler returns
+  to a trampoline that restores mask, FPU and registers from that `ucontext`,
+  so a handler may rewrite it (Mono's managed exceptions, its GC suspend and
+  restart on SIGPWR/SIGXCPU).  A thread in a wait gets an APC instead: once
+  the game installs a handler for an asynchronous signal, mutex, condition,
+  semaphore and sleep waits are alertable.
+- **`/proc`.**  `/proc/self/maps` (from `VirtualQuery`), `/proc/self/stat`
+  (the stack top), `/proc/stat`; `/proc`, `/dev` and `/sys` list empty.
+  `/dev/urandom` and `/dev/random` read the system RNG, `/dev/zero` zeros.
+  `IGS_HANG_DUMP=<s>` logs every thread's position and stack after `<s>` seconds.
 
 ### Stubbed or faked
 
@@ -864,7 +897,7 @@ way the exe does and lists the symbols no loaded ELF module defines and
   `fcntl` `O_NONBLOCK`, `getsockopt` `SO_ERROR`), under the Linux rule;
   datagram sockets only answer the interface ioctls (`SIOCGIFFLAGS`: up).
 - **Files:** opened in binary mode (Linux has no text mode).
-- **Signals:** never delivered.
+- **Signals:** faults in native code stay fatal.  Asynchronous signals run on the thread's own stack (`sigaltstack` serves `SA_ONSTACK` fault handlers).
 - **Threads and the unwinder:** `pthread_cancel` does nothing.  Futex
   `syscall`s sleep 1 ms (libstdc++ static-init guards).
 - **Memory:** `mmap` of a file is a private copy, so `MAP_SHARED` writes are

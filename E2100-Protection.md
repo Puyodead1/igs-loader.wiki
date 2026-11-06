@@ -353,6 +353,18 @@ The loader compares DONE's word 1 with its upload's CRC
 (`E2100_HS_NOSUM`); `fish44` and `fish6p` embed the image.  Messages:
 [[Fish Hunter Final 6]].
 
+## Fish Hunter Plus 6P, SKL, SKL2
+
+[[Fish Hunter Plus 6P]] and [[Fish Hunter SKL]] M104CN run M607CN's re-keyed XOR channel (Plus 6P with messages 38/43/44 for 37/42/43), SKL M103CN M606CN's RC4 one. [[Fish Hunter SKL2]] adds a Sentinel dongle and a new chip loader, `P2A_LoaderAdv`: after the session keys the ASIC answers "ready" `0x55AA55AA` and, after the host's `0x5A5A5A5A`, "done" `0xAA55AA55` with the upload's sum (0) in word 1; each command also stands in plain in BAR1 words 0..7, and the host's last reply is `0xFFFF`. The machine's `E2100_HS_ADV` does this.
+
+## Demon Hunter
+
+[[Demon Hunter]] runs M607CN's re-keyed XOR channel with its own keys (`0xCD4CABED` / `0xADECB0A7`) and every message from 24 up one lower in both directions; M100CN has no asset key or push-to-pay and takes the next key as 40.
+
+## Crazy Shoot
+
+[[Crazy Shoot]] is a Unity game: its chip library sits in the Unity plugin `libPcShareram.so` with M607CN's re-keyed XOR channel and `P2A_LoaderAdv`; the first keys and the running sum's start come from a Sentinel HASP key, read through the same plugin.
+
 ## Scratch: the register-table transport
 
 Scratch (2012) keeps the boot handshake but replaces the batches with a

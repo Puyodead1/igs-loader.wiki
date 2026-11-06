@@ -9,6 +9,11 @@ Per-game controls, settings and internals.
 | [[Fish Hunter 4]] | E2100 | `fishhunter4_m107cn` and clones M101–M105CN, M400–M402CN |
 | [[Fish Hunter 6]] | E2100 | `fishhunter6_m606cn` and clones M601FA–M604CN, M607CN |
 | [[Fish Hunter Final 6]] | E2100 | `fishhunterfinal6_fish6` and clones `fish6p`, `fish44` |
+| [[Fish Hunter Plus 6P]] | E2100 | `fishhunterplus6p_m602cn` |
+| [[Fish Hunter SKL]] | E2100 | `fishhunterskl_m104cn` and clone M103CN |
+| [[Fish Hunter SKL2]] | E2100 | `fishhunterskl2_m105cn` |
+| [[Demon Hunter]] | E2100 | `demonhunter_m202cn` and clone M100CN; M102CN_A38 is an E3000 disk |
+| [[Crazy Shoot]] | E2100 | `crazyshoot_m100cn` |
 | [[Gold Captain]] | E2000 | `goldcaptain` |
 | [[Pirate Revenge]] | E2000 | `piraterevenge_m101cn` |
 | [[Go Go Ball 2]] | E2000 | `gogoball2_dx` |
