@@ -127,7 +127,7 @@ The loader runs games by id, MAME style.  Three pieces:
 - **Software lists**, `hash/<machine>.xml` (`e2100.xml`, `e2200.xml`, `e2000.xml`, `e1000.xml`), modelled
   on MAME's `hash/*.xml`.  One `<software name="<id>">` per dump, with its
   description, year, publisher, version, `cloneof` for clones (informational,
-  like MAME), the loader settings as `<feature>`s, the source disk
+  like MAME), `supported="no"` for a set that builds and verifies but cannot run (the loaders and the GUI refuse to launch it), the loader settings as `<feature>`s, the source disk
   (`<disk name sha1>`, the SHA-1 of the raw image, which is chdman's data
   SHA-1) and the hashes of key files of the built set (`<rom name size
   sha1>` in `<dataarea name="files">`).  The list's name is the machine
@@ -250,6 +250,7 @@ constants are also tabulated in [[Keys]].  `<info>` lines:
 | --- | --- |
 | `version` | the dump's version string |
 | `usage` | the game's wiki page (`Hero-of-Robots`) |
+| `unsupported` | why a `supported="no"` set cannot run (shown when a launch is refused) |
 | `tunable` | one of the game plugin's environment variables: `NAME type default text`.  Types `int`, `hex`, `bool`, `str`, `enum:a\|b\|c`; default `-` = unset (the plugin's own); a text starting `[Group] ` groups it (`NFC`, `Testing`).  The GUI shows one field per tunable |
 | `online` | the igs-online package and its port (`wedance 10000`): the game can play online with `IGS_NET` |
 | `tool` | a helper program next to the loaders, `<name> [Group] label` (`hero-nfc [NFC] card tool`): the GUI opens `<name>-gui.exe`, else runs `<name>` |

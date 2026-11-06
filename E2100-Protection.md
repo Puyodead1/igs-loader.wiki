@@ -365,6 +365,10 @@ The loader compares DONE's word 1 with its upload's CRC
 
 [[Crazy Shoot]] is a Unity game: its chip library sits in the Unity plugin `libPcShareram.so` with M607CN's re-keyed XOR channel and `P2A_LoaderAdv`; the first keys and the running sum's start come from a Sentinel HASP key, read through the same plugin.
 
+## Fish Hunter SKL2 8P (E2200)
+
+[[Fish Hunter SKL2 8P]] is SKL2's channel and `P2A_LoaderAdv` for eight stations: every per-station array grows to eight (credits 17 words, payout 16, chance kinds 8 nibbles), the game's message 5 to 15 words, and the messages from 37 up move one higher.  The first keys and the running sum's start come from a Sentinel HASP key (Crazy Shoot's layout), whose client the game links statically; the plugin hooks its six entries.
+
 ## Scratch: the register-table transport
 
 Scratch (2012) keeps the boot handshake but replaces the batches with a

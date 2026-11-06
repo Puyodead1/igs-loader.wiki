@@ -282,6 +282,43 @@ Its p1 is no filesystem: LILO boots the kernel by its sector map, and the "Game 
 
 Its p3 is **IGS_SHFS on SquashFS 4** (below) and its executable is assembled the E2000 way from p3 sectors and `/usr/lib/libjdf<d>.so`, then FPGA-decrypted as SKL2's (`head_cipher fpga`).
 
+## Variant: E2200 fish and shooter disks
+
+Fish Hunter SKL2 8P, Ocean King, Poseidon, Full Attack, Soul of Gun and
+Westtrip: the SKL2 disk design on E2200 kernels.  Profiles and constants
+in [[Keys]].
+
+| Layout | p1 | p2 | p3 | p4 | Sets |
+| --- | --- | --- | --- | --- | --- |
+| 63 | 63 + 24,129 | 24,192 + 352,800 | 436,464 + 3,282,048 | 376,992 + 59,472 | SKL2 8P, Full Attack, Ocean King M015–M815CN, Poseidon |
+| 2048 | 2,048 + 24,576 | 26,624 + 368,640 | 456,704 + 3,261,808 | 395,264 + 61,440 | Ocean King M816CN, M817CN |
+| Soul of Gun | 63 + 24,129 | 24,192 + 352,800 | 502,992 + 3,215,520 | 376,992 + 126,000 | |
+| Westtrip 63 | 63 + 48,321 | 48,384 + 352,800 | 890,064 + 2,828,448 | 401,184 + 488,880 | MD012CN, MD100CN |
+| Westtrip 2048 | 2,048 + 49,152 | 51,200 + 368,640 | 931,840 + 2,786,672 | 419,840 + 512,000 | MD018CN, MD105CN, MD108CN |
+
+- **p1** is an ext2 (1 KiB blocks) whose superblock is overwritten by the
+  "Game Image" text.  Its files are still reachable through their inodes:
+  the kernel is the inode whose first block holds the bzImage (`HdrS`);
+  reading it linearly breaks at the first indirect block.
+- **p2**: `igs_rofs` (profiles `oceanking`, `soulofgun`, `westtrip`,
+  `fishskl2_8p`).  `fishskl2_8p` puts the mode first: the record's AES
+  blocks start at `+8`.
+- **p3**: IGS_SHFS on SquashFS 4, LZO (as Crazy Shoot).
+- **Two dumps start 511 bytes into the disk** (Ocean King M808CN, Westtrip
+  MD105CN; the lost MBR reads as `55AA` fill): `dump_skip 511` and the
+  layout above in `partitions`.
+
+**The executable** is assembled at boot the E2000 way (below): the stage 1
+reads 1 KiB of head and 1 KiB of GECA stub from raw sectors (Ocean King's
+head is in p2, past the ROFS), GECA appends a root file to its stub, then
+cuts the pieces (`cut` mode) into a ramfs; the kernel FPGA-decrypts the
+result into a tmpfs.  Ocean King, Poseidon, Full Attack, Soul of Gun and
+Westtrip are then still wrapped in a **Sentinel HASP Envelope**
+(`PATCHED_WITH_HASPE_LINUX_LOADER_1.1`): every section is encrypted, and
+the stub derives the section keys from a seed only the HASP HL key can
+decrypt (`hasp_decrypt`).  Without the key's answer the code cannot be
+recovered, so those sets build and verify but do not run.
+
 **A dump without its partition table** (Fish Hunter 4 M101CN starts 511
 bytes into the disk) is built with the list's `dump_skip` and
 `partitions` features ([[Loader]]).

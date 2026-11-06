@@ -4,6 +4,7 @@ Per-game controls, settings and internals.
 | --- | --- | --- |
 | [[Harpoon Lagoon]] | E2100 | `harpoonlagoon_m107us`, `harpoonlagoon_m001uswa`, `harpoonlagoon_m200uswa` |
 | [[Ocean Party]] | E2100 | `oceanparty_md105cn` |
+| [[SangoMario]] | E2100 | `sangomario` (recovered, not dumped) |
 | [[Scratch]] | E2100 | `scratch_m101cn` |
 | [[Hero of Robots]] | E2100 | `heroofrobots_m100fa` |
 | [[Fish Hunter 4]] | E2100 | `fishhunter4_m107cn` and clones M101–M105CN, M400–M402CN |
@@ -23,5 +24,11 @@ Per-game controls, settings and internals.
 | [[We Dance Online 2]] | E2000 | `wedanceonline2` |
 | [[Percussion Kids]] | E1000 | `percussionkids_m105cn` |
 | [[Percussion Master 3]] | E2200 | `percussionmaster3_m107fa` ([[Percussion Master 3 Online]]) |
+| [[Fish Hunter SKL2 8P]] | E2200 | `fishhunterskl2_m801cn` |
+| [[Ocean King]] | E2200 | `oceanking_m817cn` and clones M015CN–M816CN: cannot run (HASP Envelope) |
+| [[Poseidon]] | E2200 | `poseidon_m806cn`: cannot run (HASP Envelope) |
+| [[Full Attack]] | E2200 | `fullattack_m802my`: cannot run (HASP Envelope) |
+| [[Soul of Gun]] | E2200 | `soulofgun_m102cn`: cannot run (HASP Envelope) |
+| [[Westtrip]] | E2200 | `westtrip_md108cn` and clones MD012CN–MD105CN: cannot run (HASP Envelope) |
 
 In every game `F2` opens the operator menu (settings, bookkeeping).

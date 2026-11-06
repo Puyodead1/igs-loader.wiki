@@ -362,6 +362,17 @@ M607CN's kernel (same image): ROFS key `Fish6PHunterV2.0`, profile
 | Plugin's HASP memory | keys `0x31534B43` (game → chip), `0x43534B31`, sum 0, words `0x43524153 0x5A595348 0x100` (invented) | `games/crazyshoot` |
 | FPGA file cipher key | message 0x1D (16 bytes); the plugin sends `CrazyShootFAFC01` (invented); unused by the loader | |
 
+### SangoMario (recovered, no OS)
+
+| Item | Value | Where |
+| --- | --- | --- |
+| Channel cipher | RC4, 32-bit key as 4 little-endian bytes, stream kept between batches | `sub_8066730` (schedule), `sub_80668F4` |
+| First keys | `0x82675251` ASIC → game, `0x80678267` game → ASIC | `sub_80629F3` |
+| Re-key | ASIC: message 3 word 8 (index, 24-bit key); game: message 12 word 2, random 24-bit | `_uipRecvFrom36` `0x8063170`, `sub_8062F97` |
+| Plugin's ASIC key | `0x5A6E31` (invented) | `games/sangomario` |
+| Asset mask | `d6467a35a3f0567e9770edd09d26564e` | below |
+| Old ext3 under Westtrip MD018CN | starts at disk sector 771,120; backup superblock block 163,840 (group 5); 4 KiB blocks, 8,144 inodes per group | [[SangoMario]] |
+
 ## E2000: Gold Captain (`GoldCaptain-OS-e65`, Linux 2.4.31)
 
 Details: the E2000 part of [[Disk Formats]].  Nothing is
@@ -596,6 +607,113 @@ addresses in the decrypted `pm3` (dynamic symbols).
 | Downloaded lists | first line 32 hex MD5 of the rest (checked, only logged) | `PowerOn` `0x804A31F` |
 | Connect test pings | `127.0.0.1`, the FTP host, `168.95.1.1`, the game host | `Setting::ConnectTest` `0x859D630` |
 | Sample boards and tickers | kinds `u8[19]` at `0x9540510`, texts `char[19][256]` at `0x9540540` (Big5); contest / dragon texts `0x95402AC`, `0x9540310`, `0x954036C`, `0x95403D8`, `0x9540444`; new-song lists `0x95404D4`, `0x95404E8`, `0x95404FC`; ticker of kind k at `0x9529C80` + 128 × (k + 2) | `BoardInfo::SetFakeData` `0x8602E70`, `RunWordInfo::SetFakeData` `0x85538F0` |
+## E2200: Fish Hunter SKL2 8P, Ocean King, Poseidon, Full Attack, Soul of Gun, Westtrip
+
+Details: [[E2200]], [[Disk Formats]] ("Variant: E2200 fish and shooter
+disks"), [[Fish Hunter SKL2 8P]].  The ROFS fields were fitted on the
+records (CBC-printable names, every empty directory's size word equal, the
+table word mapping each directory onto record offsets, then every file
+inflated); kernel strings are scrambled.  Stage-1 values are the
+immediates of its head/GECA reads (`sub_8048200` in each).
+
+### ROFS (p2)
+
+| Profile | Key literal | Magic | Name length | Size | Table (×4) | Mode | Page end |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `oceanking` (Ocean King, Poseidon, Full Attack; two kernel builds) | `OceanKingRFOSysK` | `0xD8` w1 | `dec(R+0x20)[0] ^ 0x1069E4F0` | `dec(R+0x50)[0] ^ 0xDBEC369E` | `dec(R+0x40)[1] ^ 0xB5CF8A8D` | `+0x74` | word 3 |
+| `soulofgun` | `FSV2SoulRO-OfGun` | `0x100` w0 | `dec(R+0x50)[2] ^ 0xA2963B4A` | `dec(R+0x30)[1] ^ 0x1C937DAD` | `dec(R+0x00)[3] ^ 0x03301B0B` | `+0x74` | word 1 |
+| `westtrip` | `MakeWestRFOSTrip` | `0x58` w2 | `dec(R+0x50)[3] ^ 0x27EB5867` | `dec(R+0x30)[0] ^ 0x27EC5B59` | `dec(R+0x00)[0] ^ 0x00F2465A` | `+0x74` | word 1 |
+| `fishskl2_8p` | `8PFishSKLv2InOST` | `0x58` w2 | `dec(R+0x28)[1] ^ 0xD3A4465C` | `dec(R+0x08)[3] ^ 0x531CABC7` | `dec(R+0x48)[2] ^ 0x034FC930` | `+0x00` | word 1 |
+
+All: first record `0x150`, header `0x78`, names AES-CBC, one encrypted
+page-table block per page, zlib headers blanked, the first `0xA0` bytes of
+a longer page AES-CBC.  Table XORs are given masked (`& 0x03FFFFFF` is all
+the driver uses).  `oceanking` record check words: `dec(R)[2] = 0x106A104E`
+(K ^ `0xA5A5A5A5`), `dec(R+0x60)[2] = 0xBA3FFB06` (K ^ `0xAA55EB48`); name
+length = K − `0x2B5E`.
+
+### Boot assembly and executables
+
+| Set | Stage 1 (tag) | Head | GECA | Pieces, order | Cut `s`, `t` | Output | Exe mask |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| SKL2 8P M801CN | `/usr/bin/x86ld` (`-FHSKLv2`) | p3 1,921,665 | p3 1,910,562 + `/sbin/smbclient` | `/usr/lib/libshadow<d>.so`, `851462739` | 5 +3, 32 −2 | `/FishSKLv2-8p/fish` → `/FishSKLv2-8pBin/FHSKLv2-8p` | `82137c54650dbb103575e5efaaf36644` |
+| Ocean King (all), Poseidon | `/sbin/pin` (`-OCEANK`) | p2 326,892 | p3 1,923,754 + `/etc/rc.d/rc0.d` | `/etc/rc.d/rc<d>.d`, `652471839` | 12 +3, 12 −1 | `/OceanKing/blue` → `/OceanKingBin/OceanKing` | `7ca0196a69fad6c657832fa34ba7c3aa` |
+| Full Attack M802MY | `/sbin/pin` (`-OCEANK`) | p2 326,892 | p3 1,923,754 + `/etc/rc.d/rc0.d` | `/etc/rc.d/rc<d>.d`, `652471839` | 12 +3, 12 −1 | as Ocean King | `58e0197a69faceced78a2fab4fb7c3a8` |
+| Soul of Gun M102CN | `/usr/sbin/postcat` (`-SoulOfGun`) | p3 1,941,373 | p2 328,846 + `/usr/bin/bison` | `/lib/libsog<d>.so`, `14523768` | 20 −2, 12 +2 | `/SOG/SoulOfGun` → `/SOG.bin/SoulOfGun` | `bb3b1d9b86e2337b43d2efaa088637c2` |
+| Westtrip (all) | `/usr/bin/addftinfo` (`-WestTrip`) | p3 1,765,312 | p3 1,881,231 + `/bin/lesskey` | `/usr/lib/libmenu<d>.so`, `243786159` | 8 +1, 42 −3 | `/WT/WestTrip` → `/WT.bin/WestTrip` | `103283cb7365f1cb75b2cbc3e366c8e4` |
+
+GECA's cut parameters are six `.data` words just before its order string:
+skip, skip step, skip mode (1 add, 2 subtract), tail, tail step, tail
+mode.  Masks come from the head's ELF `e_ident` (checked on block 1:
+`e_type`, `e_machine`, `e_version`, `e_phoff`).  The p3 tails also hold
+stale heads and GECA stubs of older images (p3 1,911,234 / 1,921,665 on
+the Ocean King disks): only the stage 1 says which are live.
+
+### Fish Hunter SKL2 8P M801CN
+
+| Item | Value | Where |
+| --- | --- | --- |
+| Asset mask | `cb0568fc51aff735e90a08ab338922ef` | encrypted silence across 55 WAVs; all 55 RIFF headers check |
+| p3 checks | IGS_SHFS 4 words `0x54..0x60`: `0x578559A2 0x9B1CCBD1 0x24F42ACA 0xF36FBAA2` | |
+| HASP key | feature 2, the vendor code at `0x8364D40`; RO file `0xFFF5` 40 bytes read and `hasp_decrypt`ed: 0..15 asset key (message 44), 16 game → chip key, 20 chip → game key, 24 running-sum start, 28 / 32 / 36 words the chip returns in message 46 | `THaspKeyPro` vtable `0x8287388`, main init `0x806D060`, card `0x8066E10` |
+| HASP client entries | `hasp_login` `0x8214880`, `hasp_logout` `0x8214820`, `hasp_read` `0x8213750`, `hasp_write` `0x82136A0`, `hasp_encrypt` `0x8214780`, `hasp_decrypt` `0x8214700` | |
+| Plugin's HASP memory | asset key `FishHunterSKL2-8`, keys `0x80678267` / `0x82675251`, sum 0, words `0x534B4C38 0x46485038 0x801` (invented) | `games/fishhunter6` |
+| Chip loader | `P2A_LoaderAdv`, image `0x82D4D20`, `0x90000` bytes | `0x8096250` |
+| Channel | M607CN's re-keyed XOR, first keys from the HASP memory; next chip key in message 43 | receive `0x8065240`, chip → game `0x80653E0`, game → chip `0x80660A0` |
+| Station inputs | `word_8288340`: station p = bits 8p+3, 8p+2, 8p, 8p+1, 8p+5, 8p+4 (left, right, up, down, fire, bet); Test 104; cabinet labels 1..8 = stations 0, 6, 1, 5, 3, 7, 4, 2 | `sub_8071480` |
+| Coin rate | 1:1, 1:2, 1:3, 1:4, 1:5, 1:10, 2:1 | `0x828A6E0` |
+
+### HASP Envelope (Ocean King, Poseidon, Full Attack, Soul of Gun, Westtrip)
+
+| Item | Value | Where (Ocean King M806CN) |
+| --- | --- | --- |
+| Marker | `PATCHED_WITH_HASPE_LINUX_LOADER_1.1`; sections replaced by `protect`; entry in the stub | entry `0x87ED7EA` |
+| Section cipher | libtomcrypt descriptors; per-section CBC with a key from a PRNG whose state (9,412 bytes) is copied from the file | `sub_87EB470`, `sub_87EDBB0` |
+| PRNG seed | first run through `hasp_decrypt` on the HASP HL key (its own AES secret) | `sub_87F0BA0(2, …)` → `sub_87F0280` → `sub_87F27E0` |
+| Per block | the PRNG draws 4 bytes per protected block: below the header's share the block itself goes through `hasp_decrypt`, else software CBC under the PRNG-derived key | `sub_87EB1B0` |
+| Versions | `HASPE_LINUX_LOADER_1.1` (stub "Version: 3.55", 64-bit header fields; header at `0x88779C0`) and `1.0` (Ocean King M015CN / M800CN, Soul of Gun, Westtrip MD012CN; "Version: 4.0", 32-bit fields after the tag `0.1`) | |
+
+What the key would have to answer, per set (offsets in the decrypted
+executable the set holds): `hasp_decrypt` of the 9,412-byte seed, and of
+each block the seeded PRNG then sends to the key (about the share × the
+blocks: 3–5 blocks).  A memory image of the running, unwrapped process
+from a cabinet would do as well.
+
+| Set | Envelope | Seed (VA, file offset) | Blocks | Key share |
+| --- | --- | --- | --- | --- |
+| Ocean King M015CN | 1.0 | `0x88DA290`, `0x892290` | 271 | `0x03574790` (1.31 %) |
+| Ocean King M800CN | 1.0 | `0x88D8290`, `0x88F290` | 271 | `0x03574790` |
+| Ocean King M804CN | 1.1 | `0x89197D0`, `0x8D07D0` | 271 | `0x03574790` |
+| Ocean King M806CN | 1.1 | `0x89507D0`, `0x9077D0` | 271 | `0x03574790` |
+| Ocean King M808CN | 1.1 | `0x89557D0`, `0x90C7D0` | 271 | `0x03574790` |
+| Ocean King M809CN | 1.1 | `0x89957D0`, `0x94D7D0` | 271 | `0x03574790` |
+| Ocean King M812CN | 1.1 | `0x89F37D0`, `0x9AB7D0` | 271 | `0x03574790` |
+| Ocean King M815CN | 1.1 | `0x89F47D0`, `0x9AB7D0` | 271 | `0x03574790` |
+| Ocean King M816CN, M817CN | 1.1 | `0x89F57D0`, `0x9AC7D0` | 271 | `0x03574790` |
+| Poseidon M806CN | 1.1 | `0x89FD7D0`, `0x9B47D0` | 271 | `0x03574790` |
+| Full Attack M802MY | 1.1 | `0x89957D0`, `0x94D7D0` | 271 | `0x03574790` |
+| Soul of Gun M102CN | 1.0 | `0x8A15290`, `0x9CD290` | 271 | `0x0502EC20` (1.96 %) |
+| Westtrip MD012CN | 1.0 | `0x8E17290`, `0xDCE290` | 274 | `0x03547FD8` (1.30 %) |
+| Westtrip MD100CN | 1.1 | `0x8E197D0`, `0xDD17D0` | 274 | `0x03547FD8` |
+| Westtrip MD018CN, MD105CN, MD108CN | 1.1 | `0x8E217D0`, `0xDD97D0` (MD105CN `0xDD87D0`) | 274 | `0x03547FD8` |
+
+No unwrapped copy is on the disks.  Searched: every file of the 18
+sets (only the enveloped executable carries the game's code), deleted
+inodes of p1 and p4 (block lists zeroed), and every sector of the 18
+disks and the four E3000 Ocean King 2 disks for the games' strings, plain
+ELF headers and FPGA-encrypted ELF heads under any mask.  What is left
+over belongs to other images: stale 1 KiB heads in p3 (Full Attack, Ocean
+King M806CN/M815CN/M817CN, Poseidon) decrypt to E2100 Fish Hunter
+executables (M817CN's and Poseidon's to Fish Hunter Final 6 `fish44`'s),
+older enveloped heads (Ocean King M816CN p2, Westtrip MD018CN/MD105CN/MD108CN
+p3), plain decoy ELF headers in the `aa55` filler around the p2 head, and
+on Westtrip MD018CN/MD108CN, in p3's free space, part of an older ext3
+(a build machine's, created 2011-12-06, 4 KiB blocks, starting at disk
+sector 771,120) holding kernel sources and an unrelated E2100-class slot
+game, `SangoMario`.  Its executable (plain), IGS036 image, font, 84 of
+its 120 WAVs and 11 action files were carved from it by their ext2
+indirect blocks.
+
 ## Asset cipher (sound/*.wav, action/*.rom)
 
 Details: [[Sound Crypto]].
@@ -627,6 +745,12 @@ Details: [[Sound Crypto]].
 | Demon Hunter M202CN (assets) | `b687a2c38f874bcdfd98278e458c1332` | the game loads its sounds and animations with it |
 | Demon Hunter M100CN (assets) | `ed81f69cefa75699ff91a782050c3e22` | M202CN's plaintext of the files the two share: the most common block mask (42 votes); the game loads its sounds and animations with it, M202CN's mask gives "File ID Error" |
 | Fish Hunter Plus 6P (assets) | `a526c869480914e0bb9be3ef8972888d` | the M607CN plaintext of 48 files the two share: 192/192 blocks agree (its WAVs' rates vary, so a guessed `fmt ` block misleads); the game loads its sounds and animations with it |
+| Fish Hunter SKL2 8P M801CN (assets) | `cb0568fc51aff735e90a08ab338922ef` | encrypted silence; 55/55 RIFF headers; the game loads its sounds and animations with it |
+| Ocean King (all ten sets), Poseidon M806CN (assets) | `7f1ed8a4b17495e9b63b965109c9c086` | encrypted silence; every set's RIFF headers check (79–123 WAVs) |
+| Full Attack M802MY (assets) | `5b5ed8b4b1748de1363296590dd9c084` | encrypted silence; 114/114 RIFF headers |
+| Soul of Gun M102CN (assets) | `580d4176d44cbcddf7b4694bb9fe98a3` | encrypted silence; 141/143 RIFF headers |
+| Westtrip (all five sets) (assets) | `ce31333ab5cb23ee50b4e46b3044837f` | encrypted silence; every set's RIFF headers check (225–270 WAVs) |
+| SangoMario (assets; recovered, not dumped) | `d6467a35a3f0567e9770edd09d26564e` | a WAV's `fmt ` block (2 ch, 44.1 kHz, 16-bit); 157/157 recovered WAV headers check, and the 11 recovered `.rom` files decrypt to `ACT_*` banks ending in `FILE_END` |
 
 ## ASIC handshake and firmware
 
