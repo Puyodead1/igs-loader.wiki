@@ -433,3 +433,9 @@ full map, the smart card and the serial peripherals are in
   checked for a watchdog yet.
 - The `0x6607`–`0x660E` mode bytes and the `0x4024660F` 16/32-byte key write
   (another crypto mode?) are unused by the paths traced here.
+
+## Speed Driver 3 (E3000): the ring transport
+
+Twelve five-word command and action slots each way in BAR1, data in BAR0 rings,
+no cipher, a plain P2A LoaderAdv boot.  The chip keeps the FRAM, the main flow
+and two Lua chunks.  See [[Speed Driver 3]].

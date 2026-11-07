@@ -848,3 +848,14 @@ loader runs no kernel, so it never meets this check.
 | `0xF0067` | `945GS` |
 | `0xC0122` | `GT218 Board - 06930002` |
 | `0xFEC71` | `09/01/2010-945GS-8A79YAK8C-00` |
+
+## E3000: Speed Driver 3 M109CN (`SD3-OS`)
+
+| Item | Value | Where |
+| --- | --- | --- |
+| Root (p2) | plaintext Game Image v2 ([[Disk Formats]]): offset key `0x016F88CC`, size key `0x0777613F` | |
+| Asset cipher mask | `832c2bbde379fe571e8c39b0bb988dd7` (`.lua.enc` scripts; solved from their trailers) | `Fpga::decode` `0x8B98F30` |
+| Script trailer | `[0 x 8][fastCheckSum][length]`, the last 16 bytes | `Fpga::encodeFpga` `0x86C4ED0` |
+| Boot | plain P2A LoaderAdv, no masking (sum check `0x90909090` with the upload's IGScrc32) | `P2A_LoaderAdv_iLoadData` `0x8FFFC70` |
+| Ring data mask | `w[k] ^= ++v` downward, v from `ptr + n + 0x5CFA37E9` | `A36Interface::setData` `0x8B9C210`, `getData` `0x8B9BB10` |
+| Chip image | `sd3.bin`, IGS036 ROM encryption, key not known | `Real36::loadBinTo36` `0x8B9B240` |

@@ -21,6 +21,7 @@ Per-game controls, settings and internals.
 | [[Speed Rider]] | E2000 | `speedrider_m109cnc` |
 | [[Panda Family]] | E2000 | `pandafamily_cn` |
 | [[Speed Driver 2]] | E2000 | `speeddriver2` |
+| [[Speed Driver 3]] | E3000 | `speeddriver3_m109cn` |
 | [[We Dance Online 2]] | E2000 | `wedanceonline2` |
 | [[Percussion Kids]] | E1000 | `percussionkids_m105cn` |
 | [[Percussion Master 3]] | E2200 | `percussionmaster3_m107fa` ([[Percussion Master 3 Online]]) |

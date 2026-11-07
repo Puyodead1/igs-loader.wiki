@@ -323,6 +323,15 @@ recovered, so those sets build and verify but do not run.
 bytes into the disk) is built with the list's `dump_skip` and
 `partitions` features ([[Loader]]).
 
+## Variant: Speed Driver 3 (E3000)
+
+p2 is not encrypted: the Game Image v2 header, then the directory stream in
+the clear from `0xC4`.  Entries: 20-byte headers `[check, w1, w2, w3, mode u16,
+name length u16]` and the name in `4 * (length + 1)` bytes.  `w1 ^ 0x016F88CC`
+is the offset in words (plus 1 for a directory), `w3 ^ 0x0777613F` the size.
+Files are cramfs-style: a block table, then zlib per 4 KiB block.  p3 / p4 are
+SquashFS 4 (zlib) and ext.
+
 ## Extractor
 
 `romtool\IgsRofsExtractor` is a standalone .NET 8 implementation of the rules

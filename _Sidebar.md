@@ -20,6 +20,7 @@
   - [[Speed Rider]]
   - [[Panda Family]]
   - [[Speed Driver 2]]
+  - [[Speed Driver 3]]
   - [[We Dance Online 2]]
   - [[Percussion Kids]]
   - [[Percussion Master 3]]
