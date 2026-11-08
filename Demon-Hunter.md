@@ -25,7 +25,7 @@ Status: M202CN and M100CN playable through the loader on both front ends (plugin
 
 ## M102CN_A38
 
-Not an E2100 disk: its 8 GB layout is the E3000 `_a38` sets' (Ocean King 2, Golden Decision): MBR and an embedded GRUB 0.97 stage 1.5 (stock but for the install patches), p1 at LBA 18,436 an ext2 `/boot` with GRUB's `stage2` and a `menu.lst` booting `/bzImage` with `/ramdisk`, which p1 doesn't hold. LBA 2,048..18,431 (8 MB) is high-entropy, p2 (LBA 65,536, 3.6 GB) is encrypted per sector (no repeated 16-byte blocks; plaintext residue at 192 MB and in its last 64 MB), p3 an empty FAT16. No plain code on the disk decrypts either region, so there is no kernel or game to run.
+Not an E2100 disk: the E3000 `_a38` layout (Ocean King 2, Golden Decision; [[Disk Formats]]).  A patched GRUB `stage2` on p1 decrypts the kernel and initrd at LBA 2,048 and 10,240 (AES-256-CBC, keys in `stage2`, [[Keys]]); the game partition p2 is dm-crypt under a key the A38 USB dongle sends at boot, which is not on the disk.  The game cannot run without a captured A38 reply.
 
 ## Protection and runtime channel
 

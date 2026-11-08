@@ -22,6 +22,11 @@ Per-game controls, settings and internals.
 | [[Panda Family]] | E2000 | `pandafamily_cn` |
 | [[Speed Driver 2]] | E2000 | `speeddriver2` |
 | [[Speed Driver 3]] | E3000 | `speeddriver3_m109cn` |
+| [[Power Truck]] | E3000 | `powertruck` |
+| [[MuziBox]] | E3000 | `muzibox` |
+| [[Speed Rider 2]] | E3000 | `speedrider2` and clone `speedrider2fa` |
+| [[Speed Driver 4]] | E3000 | `speeddriver4` |
+| Golden Decision, Ocean King 2 | E3000 | `_a38` disks (M800MY, M801MY, MD800MY, MD800CN): cannot run (the game partition's key comes from the A38 dongle, [[Disk Formats]]) |
 | [[We Dance Online 2]] | E2000 | `wedanceonline2` |
 | [[Percussion Kids]] | E1000 | `percussionkids_m105cn` |
 | [[Percussion Master 3]] | E2200 | `percussionmaster3_m107fa` ([[Percussion Master 3 Online]]) |

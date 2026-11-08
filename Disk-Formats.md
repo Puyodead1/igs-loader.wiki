@@ -282,6 +282,9 @@ Its p1 is no filesystem: LILO boots the kernel by its sector map, and the "Game 
 
 Its p3 is **IGS_SHFS on SquashFS 4** (below) and its executable is assembled the E2000 way from p3 sectors and `/usr/lib/libjdf<d>.so`, then FPGA-decrypted as SKL2's (`head_cipher fpga`).
 
+**`PowerTruck-OS` (profile `powertruck`)** and **`MuziBox-OS` (profile `muzibox`)** (E3000): Ocean Party's design (encrypted names and page table, blanked zlib header) with their own keys and positions; page ends are word 3 / word 0.  The walks consumed every record (Power Truck 357 directories, 3,174 files, 369 links).  [[Power Truck]].
+
+
 ## Variant: E2200 fish and shooter disks
 
 Fish Hunter SKL2 8P, Ocean King, Poseidon, Full Attack, Soul of Gun and
@@ -332,6 +335,37 @@ is the offset in words (plus 1 for a directory), `w3 ^ 0x0777613F` the size.
 Files are cramfs-style: a block table, then zlib per 4 KiB block.  p3 / p4 are
 SquashFS 4 (zlib) and ext.
 
+## Variant: Speed Rider 2 (E3000)
+
+p2: the Game Image v2 text, the root inode at `0x40`, AES superblock chunks
+after it.  Inodes are a fixed header then the name, padded to 16 with junk.
+Header words are xored with the kernel's constants (`init_igs_rofs_fs`,
+[[Keys]]):
+
+| Field | SR2 | SR2 FA | Decode |
+| --- | --- | --- | --- |
+| major | `0x04` | `0x04` | `^ K_MAJ == 0xA5A5A5A5` (root: `^ K_ROFS == 0x14532EAB`) |
+| name length (byte) | `0x1C` | `0x2C` | `^ 0xB8` |
+| offset | `0x28` | `0x38` | `((w ^ 0x1F414553) & 0x3FFFFFF) * 4`, absolute (root: `^ 0x04E23953`) |
+| size | `0x30` | `0x40` | `(w ^ 0x505D14A4) & 0xFFFFFFF` |
+| minor | `0x4C` | `0x5C` | `^ K_MIN == 0xAA55EB48` |
+| uid u16 / gid u8 / mode u16 | `0x50` / `0x52` / `0x54` | `0x60` / `0x62` / `0x64` | plain |
+| name | `0x58` | `0x68` | |
+
+SR2 FA's first `0x60` header bytes are AES-ECB (the ROFS key transform of
+`riderspeed2-v1.0`).  A directory's children are packed at its offset and
+take its size; the root's are at `0x130` (FA `0x140`).  File contents: the
+cramfs block table at the offset, then zlib per 4 KiB block.  p3 / p4 are
+ext: game data on `/SR2` and the writable `/SR2/rewrite` (FA: swapped, p4
+the game).  mkromset profile `speedrider2` (`fs_gimg.c`) reads both layouts.
+
+## Variant: Speed Driver 4 (E3000)
+
+igs_rofs root on p2 (profile `speeddriver4`): key literal `WeLikeSDAnyWhere`, magic block `0xD8` word 1, first inode `0x150`, header `0x78` bytes with the mode at `+0x00`; name length at `0x28` word 0, size at `0x08` word 2, table at `0x48` word 1 (XOR values in [[Keys]]); names and table encrypted, header blanked, the first `0xA0` header bytes encrypted.  327 directories, 3202 files, 396 links.  p3 is IGS_SHFS (SquashFS 4, LZO) on `/SD4`, p4 ext on `/SD4/readwrite`.
+
+## Variant: `_a38` disks (E3000)
+
+Golden Decision, Ocean King 2 and Demon Hunter M102CN.  LBA 0 stock GRUB stage1, 1..15 e2fs stage 1.5; LBA 2048 and 10240 two 4 MiB images (kernel 2.6.32.8, initrd: gzip cpio), each AES-256-CBC with the size at `0x3FFEEC`, a 256-byte signature at `0x3FFEF0` and a 16-byte tag at `0x3FFFF0` (keys in a patched GRUB `stage2` on p1, [[Keys]]); `menu.lst`'s `/bzImage` and `/ramdisk` are never read.  p2 (from LBA 65536) is dm-crypt `aes-cbc-plain` (IV = sector number) holding an MBR: game, media, root.  Its key comes from the A38, a USB CDC-ACM dongle: the initrd's `wakeup_a38` wakes it, the kernel's `kpd` driver sends MD5s of both images with their signatures (encrypted with a transport key in the kernel) and takes the key from the 64-byte reply (bytes 16..47); the patched `crypt_ctr` ignores `cryptsetup`'s passphrase.  p3 is FAT16 `rw_data` (logs, screenshots).  Without a captured A38 reply p2 stays closed.
 ## Extractor
 
 `romtool\IgsRofsExtractor` is a standalone .NET 8 implementation of the rules

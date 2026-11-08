@@ -892,17 +892,23 @@ way the exe does and lists the symbols no loaded ELF module defines and
   log.  Ocean Party calls `system` and `socket` and carries on.  With
   `IGS_NO_SYSTEM`, `cp` and `rm` into `/tmp` run in-process; `popen` returns
   output the machine provides (`vfile`).
-- **Network:** sockets fail; `gethostbyname`, `getifaddrs` and
-  `if_nameindex` find nothing.  With `IGS_NET` (Usage), TCP sockets are
+- **Network:** `gethostbyname` and `if_nameindex` find nothing;
+  `getifaddrs` reports `lo` and `eth0` (172.16.1.1).  With `IGS_NET` (Usage), TCP sockets are
   Winsock's (`win/net.c`: `connect`, `send`, `recv`, `select`, `poll`,
   `fcntl` `O_NONBLOCK`, `getsockopt` `SO_ERROR`), under the Linux rule;
-  datagram sockets only answer the interface ioctls (`SIOCGIFFLAGS`: up).
+  UDP is the cabinet alone on its LAN, in-process: a datagram sent to one of
+  its own addresses is queued on the socket bound to that port (the Speed
+  engine's RakNet sends a solo race's results to itself); the interface
+  ioctls answer `SIOCGIFFLAGS`: up.
 - **Files:** opened in binary mode (Linux has no text mode).
 - **Signals:** faults in native code stay fatal.  Asynchronous signals run on the thread's own stack (`sigaltstack` serves `SA_ONSTACK` fault handlers).
 - **Threads and the unwinder:** `pthread_cancel` does nothing.  Futex
   `syscall`s sleep 1 ms (libstdc++ static-init guards).
 - **Memory:** `mmap` of a file is a private copy, so `MAP_SHARED` writes are
-  not written back.
+  not written back.  `malloc` is a heap of the loader's own (no Low
+  Fragmentation Heap, nothing decommitted), so the bytes around a block are
+  mapped as in glibc's brk heap: Speed Driver 2 reads the replay camera entry
+  before its array, which on the CRT heap sometimes hit an LFH guard page.
 - **Locale:** the C locale only.
 - **Video:** `IGS_FULLSCREEN` switches the display mode with
   `ChangeDisplaySettings` (untested).  X11: SDL's fullscreen window

@@ -859,3 +859,88 @@ loader runs no kernel, so it never meets this check.
 | Boot | plain P2A LoaderAdv, no masking (sum check `0x90909090` with the upload's IGScrc32) | `P2A_LoaderAdv_iLoadData` `0x8FFFC70` |
 | Ring data mask | `w[k] ^= ++v` downward, v from `ptr + n + 0x5CFA37E9` | `A36Interface::setData` `0x8B9C210`, `getData` `0x8B9BB10` |
 | Chip image | `sd3.bin`, IGS036 ROM encryption, key not known | `Real36::loadBinTo36` `0x8B9B240` |
+
+## E3000: Power Truck (`PowerTruck-OS`)
+
+| Item | Value | Where |
+| --- | --- | --- |
+| ROFS key literal | `PowerP-TTruck-v1` (profile `powertruck`) | `PowerTruck-OS` |
+| ROFS positions | magic block `0x100` word 1; name length `0x50` word 1 ^ `0xE10A7F4C`, size `0x30` word 2 ^ `0x5F0D452F`, table `0x00` word 1 ^ `0x00AF2A69`; page ends word 3 | |
+| Asset cipher mask | `e7daa49ffc202ca9bfe1467887de35f7` (`.lua.enc` scripts; solved from their trailers) | |
+| Boot | `P2A_LoaderAdv_iLoadDataPointer`: Speed Driver 3's ladder under the session key (`iGetEncKey(cmd, 0xF0F0F0F0)`) | `0x98B5B30` |
+| Chip image | `pt.bin`, not on the disk | `Real36::loadBinTo36` `0x944F2D6` |
+
+## E3000: Speed Rider 2
+
+| Item | Value | Where |
+| --- | --- | --- |
+| ROFS constants | `K_SIZE 0x505D3EC3`, `K_MAJ 0x1F416F72`, `K_MIN 0xBAE4CAD7`, `K_ROFS 0x10B1219F`, `K_ROOT 0x04E20F34`; field keys are these ± `0x2A1F` ([[Disk Formats]]) | kernel `init_igs_rofs_fs` (both builds) |
+| ROFS AES key (FA inode headers, superblock chunks) | `riderspeed2-v1.0` (transformed: `1c9a59193939b8326564322dec625c60`) | kernel |
+| Asset cipher mask (CN) | `c400ca6b7571e1d0956aa0a4783094c7` (`.lua.enc` scripts; solved from their trailers) | |
+| Asset cipher mask (FA) | `77c2b4b2eaa3d6f403c23708e624c874` (`data/fa/script`; solved from the trailers) | |
+| Chip image upload key | CN `speedrider2cn100`, FA / FANC `StartSpeedRider2` (image linked into the executable) | `P2A_LoaderAdv_iLoadDataPointer` |
+| I/O board reply RC4 key | `16 03 00 00`, one stream per session | `sr::GameIOMgr` |
+
+## E3000: Speed Driver 4
+
+| Item | Value | Where |
+| --- | --- | --- |
+| ROFS key literal | `WeLikeSDAnyWhere` (transformed: `15d9531a35b2a9a2416e7957d0cae4ca`; profile `speeddriver4`) | kernel |
+| ROFS constants | K1 `0x243ED26D`, K2 `0x2EF8FF8F`, K3 `0x8B5D5A2A`, K4 `0x2108B162`, K5 `0x355B9FC9`; field delta `0x5956`; name length `0x28` word 0 ^ `0x243F2BC3`, size `0x08` word 2 ^ `0x2EF8A639`, table `0x48` word 1 ^ `0x243E7917` | kernel |
+| `sd3x` decrypt (`eqn`, the unpatched build) | FPGA mask `9fc5e75486473a14f731edf7fa28163d`, no header, 64 KiB chunks (solved from the ELF header) | kernel `eqn` |
+| Asset cipher mask | `ae7fc6242bc93b0bd0c4f5c6928281de` (scripts; 12 columns from the trailers, 4 from known plaintext `os.execute`) | |
+| Chip image | one per locale, linked into the executable (`tw36`, `en36`, `cn36`) | `Real36::loadBinTo36` |
+
+Cipher CBC mode: 64 KiB chunk k (k >= 1) of a request is under the mask XORed with:
+
+| k | delta |
+| --- | --- |
+| 1 | `13244a3c0775505d1830ddc5c6452de5` |
+| 2 | `0b37dc001f8e4b917d6aa5946df8b20c` |
+| 3 | `ad5afa8a870c2ccac1b5ce368c59b724` |
+| 4 | `e2f9e45fa56b4bf6a8cbc2280ab0d52e` |
+| 5 | `260ccc79affceca527bfb4fb7e690ba6` |
+| 6 | `11849ee4df196c02041592faf2215831` |
+| 7 | `159bd9bc16a335b2ac0277639f305bd8` |
+| 8 | `54f0944c64124d9bf3f38bea4e0477b8` |
+| 9 | `3e7e516b1b127778a7a1aa6b1292ce2e` |
+| 10 | `9e8b1a3a9a3c49b94dc983ef0888d3df` |
+| 11 | `fff8000e9e545b34b9a5804389fdbbce` |
+| 12 | `61740b54eb85d362c3450741a3ab57dc` |
+| 13 | `22a01013f0683ed882adf6eaf2309fef` |
+| 14 | `2db6b83b5d79c6f2b8b5717f19051d3f` |
+| 15 | `1676d91c83d3d826c508cdea23a042ef` |
+
+## E3000 `_a38` disks (Golden Decision, Ocean King 2, Demon Hunter M102CN)
+
+A patched GRUB 0.97 `stage2` decrypts the kernel (LBA 2048) and initrd (LBA 10240), 4 MiB each: AES-256-CBC (key1, iv1) over 0x3FFEF0 bytes, then a 256-byte signature and a tag = AES-256-CBC (key2, iv2) of MD5(salt64 + ciphertext).  Key block at stage2 VA `0x21970`.  p2 is dm-crypt (`aes-cbc-plain`) under a 32-byte key the A38 USB dongle (`/dev/ttyACM0`) sends at boot, encrypted with the kernel's transport key: not on the disks.
+
+| Disk | key1 / iv1 | key2 / iv2 |
+| --- | --- | --- |
+| Demon Hunter M102CN | `e44dafcea2c6975250e2ec1f499b0efb523130667857aa44f110b46b6291378d` / `1c527c880c03a8b8d4e9b6d36d3519bf` | `62b645de0cba341a8c91d4a3633193b98c37d64efb54e2b2bf64638933839d4a` / `4a754fba8904dc5b2b8a90c2bf9e7812` |
+| Golden Decision M800MY | `8591518399246fca4cd712631c80b2a9ba9a9722970f0243d31435a75f9db1fb` / `a94d49d1b19866e9dca2e5dc4b10418a` | `036b3fcce11e159ad9bd361ec26505e447299dc5a085b61300a8cb6d9017b2d8` / `75fdf7e3a6e623136646bf14d9374428` |
+| Ocean King 2 M800MY, M801MY, MD800MY | `4f42c8886ae7ddf560b2d72ef98a1661ac34c64288b0469749cd3184d96c1798` / `3a3580c9c05e5841e03037db82d714ac` | `9973b84bf9128b1bbec97e1a5b9e00996a3f945d45bb4f60798eeea8fe64f255` / `0082d4d15b669c1a2bb43800f8d7e659` |
+| Ocean King 2 MD800CN | `069402bc0249bd4af7462934067c045f1c041d9e62172d350824dd733383408c` / `281fe50e45f60ec39e5ae45f4d162a65` | `94e7c63359441007769545525ed9a439d6a087b959ba46d8f2f635ed21208ff7` / `ff7706e8413abb56e155e4ee600379a5` |
+
+Kernel `kpd` table (A38 link transport key / iv; game-signature key / iv):
+
+| Disk | transport | signature |
+| --- | --- | --- |
+| Demon Hunter | `3a7f2a28f5c565d316ab497c1b3d0094562d9aefb6b928510c31706f5827f517` / `3a74146da0427cba5af9ecb17680aa6b` | `91fc4b93dad67e08e7557d1e7284c4f40fc3aab15aefadc06258094cf2af0ffb` / `87770738e57646dfcb7d1c011542da80` |
+| Golden Decision | `af91fc480ab81228d5b316c54eb541bd74f19450e15519ccbdc0fd623313661d` / `d6df23100be8301da3ba527faf5387dc` | `d2a60b7448950f0b310bc8bd8e843dfbe1ef4192231812204e0d828d82fb1862` / `d444d962b5d3383eea5df3b67438ceb8` |
+| Ocean King 2 MY | `0bbd22b0c44a688cf02bee33651a718797545f75856d7d6326a52d95bce9a1c5` / `03eac30722b49833f799349dd5e6a0ed` | `c5af75586431d1a63ae66641f79fe9604d109529320a6c5e04678c7aa765418d` / `79cf83488665ed9fe28399e03cf37100` |
+| Ocean King 2 CN | `97e90c1d59d4c53203f055d4db3d0047bee638d5f53e86a449cdc618b4e60c1f` / `956ae4d43323d99ea53816f742125edc` | `461b134b589e5ba3a1a72d42d3c4934f5b4a5b14d01ce4449847296de5da296f` / `bfd5266293fd912662dce3b7cc49961d` |
+## E3000: MuziBox (`MuziBox-OS`)
+
+| Item | Value | Where |
+| --- | --- | --- |
+| ROFS key literal | `KM5MuziBoxSYS_V1` (profile `muzibox`) | `MuziBox-OS` |
+| ROFS positions | magic block `0x100` word 3; name length `0x50` word 3 ^ `0x0D50143C`, size `0x30` word 2 ^ `0xB34958DB`, table `0x00` word 2 ^ `0x00EA417D`; page ends word 0 | |
+| Executable decrypt | `poweron`: `mbCliGame.exe` -> `/MuziBox.bin/mb`, FPGA mask `774b89a1bed8ff2bcf32d9b4230a27e0`, no header | `poweron` |
+| Script key | `4E07D297573C4A7C6A1D83C167843F6C` (cmd 14 state script, `script/*.mba`); FPGA mask `774b89a1bed8ff2bcf32d9b4230a27e0` | `mb` `0x859C600` |
+| Chip image key | `Start MuziBox !!` (512 KiB IGS036 image; the host decrypts it only to CRC it) | `mb` `0x859C5C0`, image `0x851C5C0` |
+| Channel cipher | RC4 keyed `MUZIBOX_`; S box continues across messages, i and j reset per message | `mb` `sub_82788A0`, state `0x9035F40` |
+| Boot | `P2A_LoaderAdv_iLoadDataPointer`, session key (`iGetEncKey(cmd, 0xF0F0F0F0)`) | |
+| NV signature | `MusicBox` (cmd 17); op-menu 6 + / + Z writes `12345678` | `mb` `sub_8278870` |
+| `info/setting.cfg` | byte i XOR `(i - 88) & 0xFF`, Lua source | `mb` `sub_8133A30` / `sub_8132D90` |
+| Activation code (unused) | HMAC key `u!t1Mat360s5JerryGod`, master code `0000999988887777` | `mb` |
