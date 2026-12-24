@@ -14,7 +14,7 @@ Racing game, E3000, 2012 (M-117CN, patch 14).  The Speed engine of
 **Status: playable** (`speeddriver4`, Windows loader): attract (videos, logos,
 coin page), no-card play, QP mode, a race, the continue screen and a second
 race.  Not done: the smart card, the cabinet network and the internet race
-(Slam), the force-feedback motor.
+(Slam).  Force feedback goes to the wheel ([[Controllers]], untested).
 
 ## Set
 
@@ -62,7 +62,8 @@ InformTitle; SingleMode's branches 3 and 4 are Solo_QP and Slam; solo stages
 go to DeclarePath.  Table: `games/speeddriver4/speeddriver4.c`.
 
 **I/O board:** [[Speed Driver 3]]'s frame; version 2: the motor frame header
-is `0xC7`, the wheel is 11 bits with bit 15 a motor-overload flag.
+is `0xC7`, the wheel is 11 bits with bit 15 a motor-overload flag (the
+motor frame: [[Controllers#force-feedback]]).
 
 ## Open
 

@@ -30,6 +30,10 @@ We Dance Online 2 and Percussion Master 3 have an **Online** option with a serve
 
 The NFC group holds the NFC options. The card-tool button opens `hero-nfc-gui` on Windows; on Linux it runs a `hero-nfc` command and shows its output.
 
+## Controllers
+
+Connected devices with live inputs and a feedback test, and the game's controls to bind by moving an input, calibrate and watch; saved as `IGS_PAD_<control>` in its section ([[Controllers]]).
+
 ## Settings
 
 `rompath` (several folders), `cachepath`, `hashpath`, and the launcher's own: snapshots folder, igs-online folder, Python, font size. Comments in `igs-loader.ini` are kept.

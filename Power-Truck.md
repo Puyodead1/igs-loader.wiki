@@ -16,7 +16,7 @@ coins, no-card play from truck and stage select through a race, the
 results, continue / game over and the replay back to the attract loop.
 30 fps on Windows (the game's cap); under WSL the Linux loader renders in
 software.  Not done: the smart card (card play), versus over the cabinet
-network, force feedback.
+network.  Force feedback goes to the wheel ([[Controllers]], untested).
 
 ## Set
 
@@ -67,6 +67,6 @@ becomes it; the Staff and OverReplay screens play it), `getSize`,
 
 ## Open
 
-- Card play, versus, force feedback.
+- Card play, versus.
 - The chip's own boot chunk and flow table (the `pt.bin` image is not on
   the disk).

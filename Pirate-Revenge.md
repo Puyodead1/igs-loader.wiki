@@ -38,6 +38,8 @@ built 4 Aug 2008 and keeps its symbols; the kernel is `2.4.31-IGS_V0.5a`
   attract with sound, coins and credits, ship select, stage, boss, continue,
   game over and name entry, then back to attract, at 60 fps on both loaders
   (2026-10-31).
+- The rudder motor (`GameMotor_*`, word [2]) drives a wheel's force feedback
+  ([[Controllers]], untested).
 - The IGS036's own game logic (game flow, weapon table, WarZones) is in its
   internal ROM, which is not dumped.  The plugin reconstructs it from the
   executable (see "Loader status").  The weapon values are made up.

@@ -239,6 +239,8 @@ snapshots=1
 | `rofs_profile` / `rofs_key` | E2100 root filesystem variant (`romtool/igs_rofs.py` profile) and its key literal (none for the plaintext `fish`) |
 | `dump_skip` / `partitions` | a dump without its partition table: the disk bytes it lacks at the start (read as zeros), and the layout as `start+count` sectors for p1, p2… (Fish Hunter 4 M101CN) |
 | `geca_sector` … `trim_step`, `head_part`, `geca_part`, `geca_head`, `geca_file`, `piece_file`, `piece_mode`, `cut_kb`, `cut_step`, `head_cipher` | E2000-style executable assembly (`romtool/igs_e2000_extract.py`); `head_cipher fpga`: the pieces are FPGA-encrypted (Fish Hunter SKL2), checked by the following `decrypt` |
+
+Controllers: `<info name="controls" value="SET [stations]"/>` takes a control set from `hash/controls.xml`, `<info name="control" value="..."/>` adds one; the loaders export them as `IGS_CONTROLS` ([[Controllers]]).
 | `exe_mask` | the FPGA-cipher mask of the key the executable is encrypted with (build steps `poweron`, E2200, and `decrypt`) |
 | `libc` | `uclibc`: the executable is linked against uClibc 0.9.26 (E1000); `run.sh` runs it with the host's `ld-linux.so.2` and `build/uclibc` (`libc.so.0`, `libm.so.0`, `libdl.so.0` on glibc) |
 | `build` | the builder's recipe (below) |

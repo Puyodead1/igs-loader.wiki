@@ -15,8 +15,8 @@ Ogre 1.6.1, Cg, Scaleform UI, Theora videos, LuaJIT game logic.
 no-card play through car and mode selection, story, time attack and crash
 races.  30 fps, the game's own cap.  Under WSL the Linux loader renders in
 software (WSL's GPU path is 64-bit only): about 10 fps in menus, under 1 in a
-race.  Not done: the smart card (card play), the cabinet network (versus), the
-force-feedback motor.
+race.  Not done: the smart card (card play), the cabinet network (versus).
+Force feedback goes to the wheel ([[Controllers]], untested).
 
 ## Set
 
@@ -83,7 +83,7 @@ BAR1 words 0..59: 12 five-word slots each way, no cipher.
 
 - **I/O board** on COM1 (`/dev/ttyS0`, 115200 8N1), polled by writing: fuse
   query `C6 55 AA C5` → `f0, f1, f0 + f1`; steering bounds `C3 ...` (no
-  answer); motor frame (22 bytes `C1 ...`, or 11) → a 9-byte input frame:
+  answer); motor frame (22 bytes `C1 ...`, or 11; [[Controllers#force-feedback]]) → a 9-byte input frame:
   b0 START VIEW BOOST GEAR_UP GEAR_DOWN COIN TEST SERVICE, b1 LEFT BOOST_L
   RIGHT UP DOWN - G2 G1, then little-endian throttle (68..800), brake
   (42..370), wheel (20..980, centre 500), and the sum of b0..b7.  Coins are
@@ -104,5 +104,5 @@ BAR1 words 0..59: 12 five-word slots each way, no cipher.
 ## Open
 
 - Card play (the SLE card through `libcasmcard`), versus over the cabinet
-  network, force feedback.
+  network.
 - The chip's own `lib.machine` and flow table (the `sd3.bin` ROM key).

@@ -1,6 +1,6 @@
 # igs-loader
 
-Setup, rom sets and options are in the repository's README; the [[GUI]] page covers the launcher. [[Games]] has each game's controls, settings and internals.
+Setup, rom sets and options are in the repository's README; the [[GUI]] page covers the launcher, [[Controllers]] wheels, pedals and pads. [[Games]] has each game's controls, settings and internals.
 
 | Page | |
 | --- | --- |

@@ -19,7 +19,7 @@ The live show starts after about 10 s.  A coin and Start open the mode select; S
 | F2 | operator menu (in the attract); again: next page, after the last back |
 | F1 | show / hide the key help |
 
-Wheel, gas and brake ramp like the real controls.
+Wheel, gas and brake keys ramp like the real controls; a wheel and pedals give their values directly ([[Controllers]]).
 
 | Variable | Default | |
 | --- | --- | --- |

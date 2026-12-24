@@ -1,5 +1,6 @@
 - [[Home]]
 - [[GUI]]
+- [[Controllers]]
 - [[Games]]
   - [[Harpoon Lagoon]]
   - [[Ocean Party]]

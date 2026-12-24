@@ -20,7 +20,7 @@ archives).  A credit (2 coins by default) and S/Boost start a game.
 | `9` | service |
 | F1 | show / hide the key help |
 
-Throttle, brake and lean ramp like the real controls.
+Throttle, brake and lean keys ramp like the real controls; a stick, pad or pedals give their values directly ([[Controllers]]).
 
 | Variable | Default | |
 | --- | --- | --- |
